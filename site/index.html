@@ -3,79 +3,178 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="A typed, local-first SDK for the Homey Web API." />
-    <title>homey-ts — A typed SDK for Homey</title>
+    <meta
+      name="description"
+      content="Read Homey device state and control supported lights from Bun over your local network."
+    />
+    <title>homey-ts — TypeScript SDK for Homey</title>
     <link rel="icon" href="./logo.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./style.css" />
+    <link rel="stylesheet" href="./landing.css" />
+    <script src="./examples.js" defer></script>
   </head>
   <body>
     <div class="shell">
       <header>
         <a class="wordmark" href="./"
-          ><img src="./logo.svg" width="28" height="28" alt="" /> homey-ts</a
+          ><img src="./logo.svg" width="32" height="32" alt="" /> homey-ts</a
         >
-        <a href="./api/index.html">API reference <span aria-hidden="true">↗</span></a>
+        <nav aria-label="Main navigation">
+          <a href="./api/index.html">API reference</a>
+          <a class="github" href="https://github.com/eioo/homey-ts">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1.01 1.72 2.64 1.22 3.29.93.1-.73.39-1.22.71-1.5-2.5-.28-5.12-1.25-5.12-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.09 1.15a10.8 10.8 0 0 1 5.63 0c2.14-1.45 3.08-1.15 3.08-1.15.62 1.55.23 2.7.12 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.63 5.28-5.14 5.56.4.35.76 1.03.76 2.08v3.09c0 .3.2.65.77.54A11.25 11.25 0 0 0 12 .75Z"
+              />
+            </svg>
+            GitHub
+          </a>
+        </nav>
       </header>
       <main>
         <section class="hero" aria-labelledby="title">
           <div>
-            <p class="eyebrow">TypeScript SDK · Built for Bun</p>
-            <h1 id="title">Your Homey.<br /><em>Typed.</em></h1>
+            <p class="eyebrow">TypeScript SDK for Bun</p>
+            <h1 id="title">Your Homey,<br /><em>on your network.</em></h1>
             <p class="intro">
-              List devices, read capability values, and control supported lights over your local
-              network. One import, no runtime dependencies.
+              Read temperatures, see which switches and smart plugs are on, or check what your robot
+              vacuum reports. Control supported lights from the same client.
             </p>
             <div class="links">
-              <a class="button" href="./api/index.html">Read the API reference</a>
-              <a href="#example">See an example <span aria-hidden="true">↓</span></a>
+              <a class="button" href="#setup">Get started</a>
+              <a href="./api/index.html">API reference</a>
             </div>
           </div>
-          <figure id="example">
-            <figcaption><span aria-hidden="true">●</span> lights.ts</figcaption>
-            <pre><code><span class="keyword">import</span> { Homey } <span class="keyword">from</span> <span class="string">"homey-ts"</span>;
+          <section class="examples" aria-labelledby="example-title">
+            <h2 id="example-title">Examples</h2>
+            <div class="example-tabs" hidden>
+              <button type="button" id="tab-devices" aria-controls="example-devices">
+                Devices
+              </button>
+              <button type="button" id="tab-sensors" aria-controls="example-sensors">
+                Sensors
+              </button>
+              <button type="button" id="tab-vacuum" aria-controls="example-vacuum">Vacuum</button>
+              <button type="button" id="tab-lights" aria-controls="example-lights">Lights</button>
+            </div>
+            <div class="example-panel" id="example-devices">
+              <h3>List devices and on/off states</h3>
+              <p>
+                List devices in one request. Read on/off states from that result without another
+                request.
+              </p>
+              <pre
+                tabindex="0"
+              ><code><span class="keyword">const</span> devices = <span class="keyword">await</span> homey.devices.list();
+
+console.table(devices.map((device) =&gt; ({
+  id: device.id,
+  name: device.name,
+  on: device.peek(<span class="string">"onoff"</span>),
+})));</code></pre>
+            </div>
+            <div class="example-panel" id="example-sensors">
+              <h3>Check the current temperature</h3>
+              <p>
+                Use a sensor ID from the device list. <code>get()</code> fetches fresh state and
+                returns <code>null</code> if there’s no recognized value.
+              </p>
+              <pre
+                tabindex="0"
+              ><code><span class="keyword">const</span> sensor = <span class="keyword">await</span> homey.devices.get(<span class="string">"sensor-id"</span>);
+<span class="keyword">const</span> temperature = <span class="keyword">await</span> sensor.get(<span class="string">"measure_temperature"</span>);
+
+console.log(temperature); <span class="comment">// number | null</span></code></pre>
+            </div>
+            <div class="example-panel" id="example-vacuum">
+              <h3>See what a robot vacuum reports</h3>
+              <p>
+                Replace the ID with your vacuum’s. Available readings depend on the device and its
+                Homey app.
+              </p>
+              <pre
+                tabindex="0"
+              ><code><span class="keyword">const</span> vacuum = <span class="keyword">await</span> homey.devices.get(<span class="string">"vacuum-id"</span>);
+
+<span class="keyword">for</span> (<span class="keyword">const</span> id <span class="keyword">of</span> vacuum.capabilities) {
+  console.log(id, vacuum.peekCustom(id));
+}</code></pre>
+            </div>
+            <div class="example-panel" id="example-lights">
+              <h3>Dim a supported light</h3>
+              <p>
+                This sends a write. Use the intended light’s ID and a key that permits device
+                control.
+              </p>
+              <pre
+                tabindex="0"
+              ><code><span class="keyword">const</span> light = <span class="keyword">await</span> homey.devices.get(<span class="string">"light-id"</span>);
+
+<span class="keyword">if</span> (light.has(<span class="string">"dim"</span>)) {
+  <span class="keyword">await</span> light.set(<span class="string">"dim"</span>, 0.5);
+}</code></pre>
+            </div>
+          </section>
+        </section>
+        <section class="setup" id="setup" aria-labelledby="setup-title">
+          <div>
+            <h2 id="setup-title">Connect to Homey</h2>
+            <p>
+              Use Bun 1.4.3 or later and a Homey Pro with a
+              <a
+                href="https://support.homey.app/hc/en-us/articles/8178797067292-Create-and-use-API-Keys-on-Homey-Pro"
+                >local API key</a
+              >.
+              <a href="https://github.com/eioo/homey-ts#installation">Build and install the SDK</a>,
+              then set <code>HOMEY_ADDRESS</code> to your local Homey origin and
+              <code>HOMEY_API_KEY</code> to your key.
+            </p>
+            <p>Run this in Bun, not in a browser. Keep your API key server-side.</p>
+          </div>
+          <figure class="setup-code">
+            <figcaption>Use before any example above</figcaption>
+            <pre
+              tabindex="0"
+            ><code><span class="keyword">import</span> { Homey } <span class="keyword">from</span> <span class="string">"homey-ts"</span>;
 
 <span class="keyword">const</span> address = Bun.env.HOMEY_ADDRESS;
 <span class="keyword">const</span> token = Bun.env.HOMEY_API_KEY;
+
 <span class="keyword">if</span> (!address || !token) {
-  <span class="keyword">throw new</span> Error(<span class="string">"Configure Homey first"</span>);
+  <span class="keyword">throw new</span> Error(<span class="string">"Set HOMEY_ADDRESS and HOMEY_API_KEY"</span>);
 }
 
-<span class="keyword">const</span> homey = <span class="keyword">new</span> Homey({ address, token });
-<span class="keyword">const</span> lights = <span class="keyword">await</span> homey.devices.list({
-  class: <span class="string">"light"</span>,
-});
-
-<span class="keyword">const</span> light = lights[0];
-<span class="keyword">if</span> (light?.has(<span class="string">"dim"</span>)) {
-  <span class="keyword">const</span> dim = <span class="keyword">await</span> light.get(<span class="string">"dim"</span>);
-  console.log(dim); <span class="comment">// number | null</span>
-}</code></pre>
+<span class="keyword">const</span> homey = <span class="keyword">new</span> Homey({ address, token });</code></pre>
           </figure>
         </section>
-        <section class="features" aria-label="SDK features">
+        <section class="features" aria-label="What homey-ts supports">
           <article>
-            <h2>01 / Local by default</h2>
-            <p>Connect directly to your Homey with a local API key. No cloud session required.</p>
-          </article>
-          <article>
-            <h2>02 / Typed by capability</h2>
+            <h2>Devices and rooms</h2>
             <p>
-              Read known values with inferred types. Check each device for the capabilities it
-              actually reports.
+              List devices and zones or filter devices by class. Read only what each device reports.
             </p>
           </article>
           <article>
-            <h2>03 / Explicit requests</h2>
+            <h2>Typed and custom reads</h2>
             <p>
-              Use <code>get()</code> for fresh state or <code>peek()</code> to read a snapshot
-              without another request.
+              Common readings like temperature and on/off state have built-in types. Read
+              app-specific values as <code>unknown</code>, or
+              <a href="https://github.com/eioo/homey-ts#full-built-in-capability-typing"
+                >generate a local catalog</a
+              >
+              for more built-in types.
+            </p>
+          </article>
+          <article>
+            <h2>Light control</h2>
+            <p>
+              Writes cover on/off, brightness, and color settings on supported lights. A successful
+              request does not confirm the physical change.
             </p>
           </article>
         </section>
       </main>
       <footer>
-        <span>MIT licensed · Unofficial and not affiliated with Athom</span
-        ><a href="./api/index.html">API reference</a>
+        <span>MIT licensed · Unofficial and not affiliated with Athom</span>
       </footer>
     </div>
   </body>

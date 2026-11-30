@@ -1,7 +1,7 @@
 :root {
   color-scheme: dark;
   font-family: system-ui, sans-serif;
-  background: #101713;
+  background: radial-gradient(ellipse at 70% 0%, #20342a, #101713 62%) no-repeat #101713;
   color: #f1f6ec;
   --muted: #b4c1b4;
   --accent: #bcf17e;
@@ -21,7 +21,7 @@ a {
 a:hover {
   color: var(--accent);
 }
-a:focus-visible {
+:is(a, button, pre):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 5px;
 }
@@ -41,6 +41,22 @@ header {
   padding-block: 1.5rem;
   border-bottom: 1px solid var(--line);
 }
+header nav,
+.github {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+header nav {
+  gap: 1.1rem;
+  font-size: 0.9rem;
+}
+.github {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  text-decoration: none;
+}
 .wordmark {
   display: inline-flex;
   align-items: center;
@@ -50,9 +66,9 @@ header {
 }
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(2rem, 6vw, 5rem);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: clamp(2rem, 4vw, 4rem);
   padding-block: clamp(3rem, 7vw, 6rem);
 }
 .eyebrow {
@@ -64,9 +80,9 @@ header {
 }
 h1 {
   margin: 0;
-  font-size: clamp(3.25rem, 7vw, 6rem);
-  line-height: 0.94;
-  letter-spacing: -0.065em;
+  font-size: clamp(2.5rem, 4.3vw, 3.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.05em;
 }
 h1 em {
   color: var(--accent);
@@ -97,21 +113,91 @@ h1 em {
   background: #d8ffa9;
   color: #142111;
 }
-figure {
+.examples,
+.setup-code {
   margin: 0;
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid #54675a;
   border-radius: 0.8rem;
-  background: #181f1b;
+  background: #1d2922;
+}
+.examples {
+  box-shadow: 0 16px 38px #080e0a66;
+}
+.examples h2 {
+  margin: 0;
+  padding: 1rem 1.25rem 0.75rem;
+  font-size: 1rem;
+}
+.example-tabs:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0 1.25rem 0.8rem;
+}
+.example-tabs button {
+  border: 1px solid transparent;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--muted);
+  padding: 0.45rem 0.65rem;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.example-tabs button:hover,
+.example-tabs button[aria-selected="true"] {
+  color: var(--accent);
+  background: #243326;
+  border-color: var(--line);
+}
+.example-tabs button[aria-selected="true"] {
+  border-color: #738a65;
+  background: #2c402b;
+}
+.example-panel {
+  border-top: 1px solid var(--line);
+  padding: 1rem 1.25rem 1.25rem;
+}
+.example-panel h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.example-panel p {
+  margin: 0.45rem 0 0.9rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.example-panel pre {
+  padding: 0.9rem;
+  border: 1px solid #46594c;
+  border-radius: 0.5rem;
+  background: #0c140f;
+}
+.setup-code pre {
+  background: #0c140f;
+}
+.setup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: clamp(1rem, 4vw, 4rem);
+  padding-block: 1.5rem 2.5rem;
+  border-top: 1px solid var(--line);
+}
+.setup h2 {
+  margin-top: 0;
+  font-size: 1.55rem;
+}
+.setup p {
+  color: var(--muted);
+  line-height: 1.6;
 }
 figcaption {
   padding: 0.85rem 1.15rem;
   color: var(--muted);
   border-bottom: 1px solid var(--line);
-}
-figcaption span {
-  color: var(--accent);
-  margin-inline-end: 0.5rem;
 }
 pre {
   margin: 0;
@@ -153,6 +239,7 @@ footer {
 }
 @media (max-width: 50rem) {
   .hero,
+  .setup,
   .features {
     grid-template-columns: 1fr;
   }

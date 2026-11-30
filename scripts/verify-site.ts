@@ -7,8 +7,19 @@ const base = new URL("https://example.invalid/homey-ts/");
 const landing = join(site, "index.html");
 const links = new Set<string>();
 const anchors = new Set<string>();
-let examples = 0;
-let example = "";
+const examples: string[] = [];
+const setup: string[] = [];
+function collectCode(blocks: string[]) {
+  return {
+    element() {
+      blocks.push("");
+    },
+    text(chunk: { text: string }) {
+      const last = blocks.length - 1;
+      blocks[last] = (blocks[last] ?? "") + chunk.text;
+    },
+  };
+}
 new HTMLRewriter()
   .on("[href], [src]", {
     element(element) {
@@ -24,14 +35,8 @@ new HTMLRewriter()
       if (id !== null) anchors.add(id);
     },
   })
-  .on("#example pre code", {
-    element() {
-      examples++;
-    },
-    text(chunk) {
-      example += chunk.text;
-    },
-  })
+  .on(".example-panel pre code", collectCode(examples))
+  .on(".setup-code pre code", collectCode(setup))
   .transform(await Bun.file(landing).text());
 
 for (const link of links) {
@@ -59,15 +64,27 @@ for (const link of links) {
   if (!found) throw new Error(`Missing site link anchor: ${link}`);
 }
 
-if (examples !== 1 || !example.trim()) throw new Error("Expected one landing-page example.");
+if (
+  setup.length !== 1 ||
+  !setup[0]?.trim() ||
+  !examples.length ||
+  examples.some((code) => !code.trim())
+) {
+  throw new Error("Expected one setup snippet and non-empty landing-page examples.");
+}
 // HTMLRewriter returns raw text, including entity spellings within highlighted code.
 const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
-const source = example.replace(/&(amp|lt|gt|quot|apos);/g, (entity, name: string) => {
-  return entities[name] ?? entity;
-});
+const decode = (code: string) =>
+  code.replace(/&(amp|lt|gt|quot|apos);/g, (entity, name: string) => entities[name] ?? entity);
 const temp = mkdtempSync(join(tmpdir(), "homey-ts-site-"));
 try {
-  await Bun.write(join(temp, "example.mts"), source);
+  const files = await Promise.all(
+    examples.map(async (code, index) => {
+      const file = `example-${index + 1}.mts`;
+      await Bun.write(join(temp, file), decode(`${setup[0]}\n\n${code}`));
+      return file;
+    }),
+  );
   await Bun.write(
     join(temp, "tsconfig.json"),
     JSON.stringify({
@@ -79,15 +96,15 @@ try {
         typeRoots: [resolve("node_modules/@types")],
         paths: { "homey-ts": [resolve("src/index.ts")] },
       },
-      files: ["example.mts"],
+      files,
     }),
   );
   const result = Bun.spawnSync([resolve("node_modules/.bin/tsc"), "-p", temp], {
     stdout: "inherit",
     stderr: "inherit",
   });
-  if (result.exitCode !== 0) throw new Error("Landing-page example did not type-check.");
+  if (result.exitCode !== 0) throw new Error("Landing-page examples did not type-check.");
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }
-console.log("Landing-page example and local links verified.");
+console.log(`Verified ${examples.length} landing-page examples and local links.`);
