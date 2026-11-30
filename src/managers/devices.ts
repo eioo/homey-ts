@@ -1,5 +1,5 @@
 import { decodeDevice, decodeDeviceList } from "../internal/decode-device.js";
-import { getCapabilityValue, hasCapability } from "../capabilities.js";
+import { getCapabilityIds, getCapabilityValue, isWritableLightValue } from "../capabilities.js";
 import type { RequestOptions, Transport } from "../transport.js";
 import type { HomeyDevice, HomeyDeviceSnapshot } from "../types/device.js";
 
@@ -44,28 +44,21 @@ export function createDevicesManager(transport: Transport): DevicesManager {
   }
 
   function bind(snapshot: HomeyDeviceSnapshot): HomeyDevice {
+    const capabilities = Object.freeze(getCapabilityIds(snapshot));
+    const has = (id: string) => capabilities.includes(id);
     return {
       ...snapshot,
+      capabilities,
       async get(id, options) {
         return getCapabilityValue(await read(snapshot.id, options), id) ?? null;
       },
-      has: (id) => hasCapability(snapshot, id),
+      peek: (id) => getCapabilityValue(snapshot, id),
+      has,
       async set(...[id, value, options]) {
-        const valid =
-          id === "onoff"
-            ? typeof value === "boolean"
-            : id === "light_mode"
-              ? value === "color" || value === "temperature"
-              : (id === "dim" ||
-                  id === "light_hue" ||
-                  id === "light_saturation" ||
-                  id === "light_temperature") &&
-                typeof value === "number" &&
-                Number.isFinite(value) &&
-                value >= 0 &&
-                value <= 1;
-        if (!valid) throw new TypeError("Invalid value or unsupported light capability ID.");
-        if (snapshot.capabilities !== undefined && !hasCapability(snapshot, id)) {
+        if (!isWritableLightValue(id, value)) {
+          throw new TypeError("Invalid value or unsupported light capability ID.");
+        }
+        if (snapshot.capabilities !== undefined && !has(id)) {
           throw new TypeError("The device snapshot does not report this capability.");
         }
         if (snapshot.capabilityStates?.get(id)?.setable === false) {

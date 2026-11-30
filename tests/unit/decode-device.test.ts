@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { decodeDevice, decodeDeviceList } from "../../src/internal/decode-device.js";
-import { getCapabilityValue } from "../../src/index.js";
+import { getCapabilityValue } from "../../src/capabilities.js";
 
 test("projects a synthetic device map with capability states", async () => {
   const fixture = new URL("../../fixtures/devices/synthetic-list.json", import.meta.url);

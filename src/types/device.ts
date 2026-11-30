@@ -24,12 +24,18 @@ export interface HomeyDeviceSnapshot {
 
 /** A device snapshot with methods bound to its Homey connection. */
 export interface HomeyDevice extends HomeyDeviceSnapshot {
-  /** Fetch fresh state. Returns null for missing, null or unrecognized values. */
+  /** Reported IDs, falling back to state keys only if Homey omits its list. */
+  readonly capabilities: readonly string[];
+  /** Fetch fresh state with one GET. Returns null for missing, null or unrecognized values. Does not update this snapshot. */
   get<K extends keyof ReadableCapabilityMap>(
     id: ReadableCapabilityId<K>,
     options?: RequestOptions,
   ): Promise<ReadableCapabilityMap[K] | null>;
-  /** Write a standard light capability. Does not update this snapshot. */
+  /** Read this snapshot without a request. Null is explicit; undefined means missing or unrecognized. */
+  peek<K extends keyof ReadableCapabilityMap>(
+    id: ReadableCapabilityId<K>,
+  ): ReadableCapabilityMap[K] | null | undefined;
+  /** Write a standard light capability with one PUT. Success means acknowledgement, not physical state confirmation. Does not update this snapshot. */
   set(...args: WritableLightValue): Promise<void>;
   /** Check whether the snapshot reports this exact capability ID. */
   has(id: string): boolean;

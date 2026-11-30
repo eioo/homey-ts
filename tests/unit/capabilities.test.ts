@@ -1,10 +1,5 @@
 import { expect, test } from "bun:test";
-import {
-  getCapabilityIds,
-  getCapabilityValue,
-  hasCapability,
-  isReadableCapabilityId,
-} from "../../src/index.js";
+import { getCapabilityIds, getCapabilityValue } from "../../src/capabilities.js";
 import { decodeDevice } from "../../src/internal/decode-device.js";
 
 test("enumerates reported IDs with the same precedence as the presence check", () => {
@@ -12,30 +7,11 @@ test("enumerates reported IDs with the same precedence as the presence check", (
   const wire = { id: "demo", capabilitiesObj };
   const fallback = decodeDevice(wire);
   expect(getCapabilityIds(fallback)).toEqual(["measure_temperature.inside", "vendor.id#demo"]);
-  expect(getCapabilityIds(fallback).every((id) => hasCapability(fallback, id))).toBe(true);
   const listed = decodeDevice({ ...wire, capabilities: ["onoff", "dim"] });
   expect(getCapabilityIds(listed)).toEqual(["onoff", "dim"]);
   expect(getCapabilityIds(listed)).not.toBe(listed.capabilities);
   expect(getCapabilityIds(decodeDevice({ ...wire, capabilities: [] }))).toEqual([]);
   expect(getCapabilityIds(decodeDevice({ id: "demo" }))).toEqual([]);
-});
-
-test("narrows reported IDs without confusing readable IDs with device support", () => {
-  const capabilities = [
-    "onoff",
-    "measure_humidity.outside",
-    "dim.",
-    "dim.custom#app",
-    "constructor",
-    "custom",
-  ];
-  const device = decodeDevice({ id: "demo", capabilities });
-  expect(device.capabilities?.filter(isReadableCapabilityId)).toEqual([
-    "onoff",
-    "measure_humidity.outside",
-  ]);
-  expect(isReadableCapabilityId("dim")).toBe(true);
-  expect(hasCapability(device, "dim")).toBe(false);
 });
 
 test("validates new sensor values and mode literals", () => {
@@ -62,33 +38,6 @@ test("validates new sensor values and mode literals", () => {
   expect(getCapabilityValue(device, "thermostat_mode.upstairs")).toBe("heat");
   expect(getCapabilityValue(device, "thermostat_mode.downstairs")).toBeUndefined();
   expect(getCapabilityValue(device, "windowcoverings_state")).toBe("idle");
-});
-
-test("checks each light's reported capabilities independently of state values", () => {
-  const switchOnly = decodeDevice({ id: "switch", class: "light", capabilities: ["onoff"] });
-  const dimmable = decodeDevice({
-    id: "dimmer",
-    class: "light",
-    capabilities: ["onoff", "dim"],
-    capabilitiesObj: { dim: { value: null, setable: false } },
-  });
-  expect(hasCapability(switchOnly, "onoff")).toBe(true);
-  expect(hasCapability(switchOnly, "dim")).toBe(false);
-  expect(hasCapability(dimmable, "dim")).toBe(true);
-  expect(hasCapability(dimmable, "light_hue")).toBe(false);
-  expect(getCapabilityValue(dimmable, "dim")).toBeNull();
-});
-
-test("checks exact keys and falls back to states only when the list is omitted", () => {
-  const capabilitiesObj = { "dim.secondary": {}, "vendor.custom#demo": {} };
-  const device = decodeDevice({ id: "demo", capabilitiesObj });
-  expect(hasCapability(device, "dim.secondary")).toBe(true);
-  expect(hasCapability(device, "vendor.custom#demo")).toBe(true);
-  expect(hasCapability(device, "dim")).toBe(false);
-  expect(
-    hasCapability(decodeDevice({ id: "demo", capabilities: [], capabilitiesObj }), "dim.secondary"),
-  ).toBe(false);
-  expect(hasCapability(decodeDevice({ id: "demo" }), "dim")).toBe(false);
 });
 
 test("reads standard alarms, battery, thermostat and energy values", () => {

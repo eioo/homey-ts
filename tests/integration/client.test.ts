@@ -1,12 +1,5 @@
 import { expect, test } from "bun:test";
-import {
-  getCapabilityIds,
-  getCapabilityValue,
-  hasCapability,
-  Homey,
-  HomeyError,
-  isReadableCapabilityId,
-} from "../../src/index.js";
+import { Homey, HomeyError } from "../../src/index.js";
 
 const config = { address: "https://homey.example.invalid", token: "test-only-token" };
 
@@ -109,14 +102,36 @@ test("reads reported presence and typed or raw values from one device snapshot",
   const device = await homey.devices.get("demo-dimmer");
   expect(device.zone).toBe("demo-child");
   expect(device.available).toBe(false);
-  const readings = getCapabilityIds(device)
-    .filter(isReadableCapabilityId)
-    .map((id) => getCapabilityValue(device, id));
+  const readings = [
+    device.peek("onoff"),
+    device.peek("dim"),
+    device.peek("measure_temperature.inside"),
+  ];
   expect(readings).toEqual([false, null, 21]);
-  expect(hasCapability(device, "dim")).toBe(true);
-  expect(hasCapability(device, "light_hue")).toBe(false);
+  expect(device.has("dim")).toBe(true);
+  expect(device.has("light_hue")).toBe(false);
+  expect(device.has("vendor.reading#demo")).toBe(true);
   expect(device.capabilityStates?.get("vendor.reading#demo")?.value).toEqual({ sample: 4 });
   expect(requests).toEqual(["/api/manager/devices/device/demo-dimmer"]);
+});
+
+test("capability presence uses exact IDs and an explicit list wins over state keys", async () => {
+  const capabilitiesObj = { "dim.secondary": { value: 0.5 }, "vendor.custom#demo": {} };
+  const homey = new Homey({
+    ...config,
+    async fetch() {
+      return Response.json({
+        fallback: { id: "fallback", capabilitiesObj },
+        empty: { id: "empty", capabilities: [], capabilitiesObj },
+      });
+    },
+  });
+  const [fallback, empty] = await homey.devices.list();
+  expect(fallback?.capabilities).toEqual(["dim.secondary", "vendor.custom#demo"]);
+  expect(fallback?.has("dim")).toBe(false);
+  expect(fallback?.has("dim.secondary")).toBe(true);
+  expect(empty?.capabilities).toEqual([]);
+  expect(empty?.has("dim.secondary")).toBe(false);
 });
 
 test("filters locally and reads fresh state from a listed device", async () => {

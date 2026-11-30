@@ -5,9 +5,9 @@ import type { ZonesManager } from "./managers/zones.js";
 import { createTransport } from "./transport.js";
 import type { HomeyOptions } from "./transport.js";
 
-/** Read-only client for the local Homey Web API. Construction makes no network requests. */
+/** Client for the local Homey Web API. Construction makes no network requests. */
 export class Homey {
-  /** Read devices and their reported capability states. */
+  /** List devices and obtain handles for capability reads and light control. */
   readonly devices: DevicesManager;
   /** List zones and their reported parent IDs. */
   readonly zones: ZonesManager;

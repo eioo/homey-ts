@@ -165,6 +165,25 @@ test("does not dispatch a GET cancelled before fetch starts", async () => {
   expect(calls).toBe(0);
 });
 
+test("times out a write without attempting it again", async () => {
+  let calls = 0;
+  const transport = createTransport({
+    ...config,
+    timeoutMs: 10,
+    async fetch(_url, { signal }) {
+      calls++;
+      return new Promise((_resolve, reject) => {
+        signal?.addEventListener("abort", () => reject(new Error("fetch aborted")), { once: true });
+      });
+    },
+  });
+  await expect(transport.putCapability(`${path}/demo/capability/dim`, 0.75)).rejects.toMatchObject({
+    operation: "devices.setCapability",
+    details: { kind: "timeout" },
+  });
+  expect(calls).toBe(1);
+});
+
 test("cancels an unread response when headers arrive after caller cancellation", async () => {
   const caller = new AbortController();
   let cancels = 0;

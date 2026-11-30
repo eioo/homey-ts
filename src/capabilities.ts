@@ -1,4 +1,8 @@
-import type { ReadableCapabilityId, ReadableCapabilityMap } from "./types/capability.js";
+import type {
+  ReadableCapabilityId,
+  ReadableCapabilityMap,
+  WritableLightCapabilityMap,
+} from "./types/capability.js";
 import type { HomeyDeviceSnapshot } from "./types/device.js";
 
 const finiteNumber = (value: unknown) =>
@@ -43,11 +47,6 @@ function getBaseCapabilityId(id: string): BaseCapabilityId | undefined {
   return Object.hasOwn(readers, base) ? (base as BaseCapabilityId) : undefined;
 }
 
-/** Check whether the SDK has a typed reader for this ID, not whether a device supports it. */
-export function isReadableCapabilityId(id: string): id is ReadableCapabilityId {
-  return getBaseCapabilityId(id) !== undefined;
-}
-
 /**
  * Enumerate exact IDs from this device response, including custom IDs.
  * Use state keys only when the capability list was omitted. No request is made.
@@ -56,13 +55,21 @@ export function getCapabilityIds(device: HomeyDeviceSnapshot): readonly string[]
   return [...(device.capabilities ?? device.capabilityStates?.keys() ?? [])];
 }
 
-/**
- * Check whether this device response reports the exact capability ID, including custom IDs.
- * The capability list takes precedence; state keys are used only if the list was omitted.
- * A false result means the response provides no evidence of support. No request is made.
- */
-export function hasCapability(device: HomeyDeviceSnapshot, id: string): boolean {
-  return device.capabilities?.includes(id) ?? device.capabilityStates?.has(id) ?? false;
+const isUnitNumber = (value: unknown) => typeof value === "number" && value >= 0 && value <= 1;
+const writers = {
+  onoff: (value: unknown) => readers.onoff(value) !== undefined,
+  dim: isUnitNumber,
+  light_hue: isUnitNumber,
+  light_saturation: isUnitNumber,
+  light_temperature: isUnitNumber,
+  light_mode: (value: unknown) => readers.light_mode(value) !== undefined,
+} satisfies Record<keyof WritableLightCapabilityMap, (value: unknown) => boolean>;
+
+export function isWritableLightValue(
+  id: keyof WritableLightCapabilityMap,
+  value: unknown,
+): boolean {
+  return Object.hasOwn(writers, id) && writers[id](value);
 }
 
 /**

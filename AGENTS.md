@@ -24,7 +24,7 @@ bun run format:check  # oxfmt --check .
 bun run typecheck     # tsc --noEmit
 bun run test          # bun test, rooted at tests/
 bun run build         # tsc -p tsconfig.build.json
-bun run verify:package # build first; verify a local tarball in Bun and Node
+bun run verify:package # build first; verify a local tarball in Bun
 ```
 
 Run relevant checks before declaring a task complete. If a command is unavailable or fails, report the exact blocker rather than claiming success. Use a focused test while iterating and run the complete offline suite before finishing. Do not silently change tool versions or regenerate unrelated files.
