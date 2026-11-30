@@ -127,8 +127,8 @@ Exit gate: the dashboard use case can list and identify its light, read power/br
 
 - [x] Add zone listing from the observed response, with synthetic fixtures and offline tests.
 - [ ] Consider flow/logic/insights reads separately, each following the evidence gate.
-- [ ] Evaluate pinned upstream metadata and licensing. Generate capability maps only from verified source definitions plus explicit reviewed overrides. Keep writable and readable distinctions.
-- [ ] Emit deterministic output and run regeneration/drift checks in CI. Store input version/hash and provenance, not unlicensed upstream assets.
+- [x] Review pinned capability metadata and licensing; keep the catalog out of distribution while upstream licensing is unclear.
+- [ ] Consider generation and drift checks only after confirming redistribution terms. Keep writable and readable distinctions and record input version/hash and provenance.
 - [ ] Consider generating endpoint request definitions; do not assume endpoint inventories contain reliable response schemas. Keep hand-reviewed decoders where evidence is incomplete.
 
 Exit gate: every added public operation has source provenance, fixtures or explicit documented uncertainty, and tests. Generation is repeatable.
