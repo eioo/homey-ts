@@ -40,6 +40,8 @@ Construction does not make a request. Each method takes optional `{ signal }` fo
 
 `getCapabilityValue` reads the last value reported in the device response, without another request. It preserves explicit `null`; `undefined` means missing or unrecognized for the known ID. Use `device.capabilityStates?.get(id)` for flags and raw values. Custom capability values remain `unknown` until you narrow them.
 
+The helper covers lighting, selected alarms, battery, temperature, and power/energy readings. It also accepts standard dotted IDs such as `measure_temperature.inside` and `meter_power.exported`. It looks up the full ID and never falls back to the unsuffixed capability. Check `device.capabilities` for what a particular device reports instead of assuming support from its model.
+
 Create a local API key in the [Homey Web App](https://my.homey.app/) using the smallest required permissions. Local API keys do not require an OAuth callback URL. See [Homey's API key guide](https://support.homey.app/hc/en-us/articles/8178797067292-Create-and-use-API-Keys-on-Homey-Pro). The initial target is a Homey Pro with local API-key support; compatibility beyond tested hardware is not claimed.
 
 The local API spec declares `homey.device.readonly` for device reads and `homey.zone.readonly` for zone listing. Minimal key permissions have not been verified on hardware.

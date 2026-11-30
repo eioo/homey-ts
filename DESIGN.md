@@ -111,6 +111,8 @@ export type JsonValue =
 
 Capability maps encode value type, not proof that a device supports the capability. Distinguish readable and writable capabilities; sensors and alarms must not automatically become writable. Read values can be absent, null, or unknown; preserve distinctions where observed. Validate finite numbers, known enumerations, and per-capability constraints (e.g. 0–1 for dim if verified). Check device support and `setable` metadata at runtime when available, without requiring an extra implicit request for every write; otherwise rely on the server and surface its error. Extension via declaration merging may add compile-time names but does not automatically register validators. Unknown custom capabilities retain JSON value types, not `any`.
 
+Typed reads use reviewed standard IDs and validate reported values. Dotted sub-capabilities reuse the base ID's value validator but look up the exact reported key. Do not use product catalogs or driver declarations as proof of support on a paired device.
+
 Use strict compiler settings including `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `useUnknownInCatchVariables`, and `verbatimModuleSyntax`. Prefer discriminated unions and small decoders over unchecked casts. A generic `request<T>()` alone is not validation. Zero runtime dependencies is a design target; reconsider if maintaining reliable decoders becomes costly.
 
 ## 7. Evidence and generation
