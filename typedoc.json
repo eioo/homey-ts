@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/typedoc/typedoc.schema.json",
+  "name": "homey-ts API Reference",
+  "entryPoints": ["src/index.ts"],
+  "tsconfig": "tsconfig.build.json",
+  "out": "out/api-docs",
+  "disableSources": true,
+  "excludeInternal": true,
+  "treatWarningsAsErrors": true
+}

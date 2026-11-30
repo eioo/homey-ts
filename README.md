@@ -51,7 +51,10 @@ bun install --frozen-lockfile
 bun run check
 bun run build
 bun run verify:package
+bun run docs
 ```
+
+Open `out/api-docs/index.html` after running `bun run docs`. TypeDoc builds the public API reference from `src/index.ts` and its TSDoc comments. CI generates it on pushes and pull requests and attaches it as the `api-docs` artifact; there is no public site deployment. TypeDoc is development-only, and TypeScript is pinned to 6.0.3 for compatibility with it.
 
 Bun is the development runtime, not a consumer requirement. Oxlint and Oxfmt enforce lint and formatting; `tsc` checks types and emits ESM and declarations. `dev` watches type checks; `test:watch` watches offline tests. `check` runs format verification, lint, typecheck and offline tests. CI also packs the ESM scaffold and verifies it using Bun and Node.
 

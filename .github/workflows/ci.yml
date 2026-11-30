@@ -16,6 +16,8 @@ jobs:
         with:
           node-version: 22
       - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
       - run: bun install --frozen-lockfile
       - run: bun run format:check
       - run: bun run lint
@@ -23,3 +25,9 @@ jobs:
       - run: bun test
       - run: bun run build
       - run: bun run verify:package
+      - run: bun run docs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: api-docs
+          path: out/api-docs/
+          if-no-files-found: error

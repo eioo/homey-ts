@@ -4,14 +4,21 @@ import type { HomeyOperation } from "./errors.js";
 /** A fetch implementation must honor AbortSignal and redirect: "manual". */
 export type HomeyFetch = (url: URL, init: RequestInit) => Promise<Response>;
 
+/** Configuration for a local Homey connection. */
 export interface HomeyOptions {
+  /** HTTP(S) origin with no path, query, fragment, or embedded credentials. */
   readonly address: string;
+  /** Local API key. Keep it server-side. */
   readonly token: string;
+  /** Timeout for each request, including the response body. Defaults to 10,000 ms. */
   readonly timeoutMs?: number;
+  /** Override the standard fetch implementation, for example in offline tests. */
   readonly fetch?: HomeyFetch;
 }
 
+/** Per-request options shared by managers. */
 export interface RequestOptions {
+  /** Cancels the request and response body read. */
   readonly signal?: AbortSignal;
 }
 

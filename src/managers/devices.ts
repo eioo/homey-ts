@@ -2,8 +2,11 @@ import { decodeDevice, decodeDeviceList } from "../internal/decode-device.js";
 import type { RequestOptions, Transport } from "../transport.js";
 import type { HomeyDevice } from "../types/device.js";
 
+/** Read-only device operations. */
 export interface DevicesManager {
+  /** List devices, normalizing the ID-keyed response to an array. */
   list(options?: RequestOptions): Promise<readonly HomeyDevice[]>;
+  /** Fetch the device with the given ID. */
   get(id: string, options?: RequestOptions): Promise<HomeyDevice>;
 }
 
