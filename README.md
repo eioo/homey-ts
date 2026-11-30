@@ -52,7 +52,7 @@ To read capabilities discovered at runtime, narrow the ID with `isReadableCapabi
 
 Create a local API key in the [Homey Web App](https://my.homey.app/) using the smallest required permissions. Local API keys do not require an OAuth callback URL. See [Homey's API key guide](https://support.homey.app/hc/en-us/articles/8178797067292-Create-and-use-API-Keys-on-Homey-Pro). The initial target is a Homey Pro with local API-key support; compatibility beyond tested hardware is not claimed.
 
-The local API spec declares `homey.device.readonly` for device reads and `homey.zone.readonly` for zone listing. Minimal key permissions have not been verified on hardware.
+The local API spec declares `homey.device.readonly` for device reads and `homey.zone.readonly` for zone listing. A zone-read-only key was sufficient for zone listing on one Homey Pro. Minimal permissions for device reads remain unverified.
 
 Keep keys on a trusted backend, never in a public browser bundle. For a single-light dashboard, expose only the allowed device and operations through your own backend. Plain HTTP on a LAN is not encrypted; use a trusted network or verified HTTPS when available.
 
