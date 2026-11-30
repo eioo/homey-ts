@@ -96,7 +96,7 @@ bun run probe --operation devices.get --live
 bun run probe --operation zones.list --live --timeout-ms 15000
 ```
 
-Each run saves private status/timing metadata and, on successful JSON, a sanitized fixture under `.probe/`. `--raw` additionally saves parsed private JSON, including JSON error bodies. No redirects, retries or discovery. Nothing in `.probe/` should be shared as-is. Review fixtures before promoting them; use the same private seed for consistent IDs across captures. See the [API evidence ledger](docs/api-evidence.md) for upstream findings and `bun run generate` for local route inventory usage.
+By default a live run saves private status/timing metadata and, on successful JSON, a sanitized fixture under `.probe/`. `--raw` additionally saves parsed private JSON, including JSON error bodies. For permission checks, use `--live --verify-only` instead: it validates the response in memory and reports success or failure without saving a capture. No redirects, retries or discovery. Nothing in `.probe/` should be shared as-is. Review fixtures before promoting them; use the same private seed for consistent IDs across captures. See the [API evidence ledger](docs/api-evidence.md) for upstream findings and `bun run generate` for local route inventory usage.
 
 See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the discovery workflow and [DESIGN.md](DESIGN.md) for contracts and architecture. [AGENTS.md](AGENTS.md) defines contributor and coding-agent rules.
 

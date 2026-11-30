@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { route } from "../../scripts/discovery/operations.js";
-import { parseProbeArgs } from "../../scripts/probe.js";
+import { parseProbeArgs, verifyProbeResponse } from "../../scripts/probe.js";
 import { generateInventory } from "../../scripts/generate.js";
 
 test("CLI requires a selected allowlisted operation and explicit live opt-in", () => {
@@ -11,19 +11,49 @@ test("CLI requires a selected allowlisted operation and explicit live opt-in", (
     timeoutMs: 10_000,
     live: false,
     raw: false,
+    verifyOnly: false,
   });
   expect(
     parseProbeArgs(["--operation=devices.get", "--live", "--raw", "--timeout-ms=50"]),
   ).toMatchObject({ live: true, raw: true, timeoutMs: 50 });
+  expect(parseProbeArgs(["--operation=zones.list", "--live", "--verify-only"])).toMatchObject({
+    live: true,
+    verifyOnly: true,
+  });
   for (const args of [
     ["--live"],
     ["--operation=devices.delete", "--live"],
     ["--operation=__proto__"],
     ["--operation=devices.get", "--timeout-ms=0"],
     ["--operation=devices.get", "--raw"],
+    ["--operation=zones.list", "--verify-only"],
+    ["--operation=zones.list", "--live", "--verify-only", "--raw"],
   ]) {
     expect(() => parseProbeArgs(args)).toThrow();
   }
+});
+
+test("verification checks status, body shape, and the requested device identity", () => {
+  const base = { status: 200, contentType: null, bytesRead: 0, elapsedMs: 0 };
+  const json = (value: unknown) => ({ kind: "json", value }) as const;
+  expect(verifyProbeResponse({ ...base, operation: "zones.list", body: json({}) })).toBe(true);
+  expect(verifyProbeResponse({ ...base, operation: "zones.list", body: json([]) })).toBe(false);
+  expect(
+    verifyProbeResponse({ ...base, status: 403, operation: "zones.list", body: json({}) }),
+  ).toBe(false);
+  expect(verifyProbeResponse({ ...base, operation: "devices.list", body: { kind: "empty" } })).toBe(
+    false,
+  );
+  expect(
+    verifyProbeResponse({
+      ...base,
+      operation: "devices.list",
+      body: json({ demo: { id: "demo" } }),
+    }),
+  ).toBe(true);
+  const device = { ...base, operation: "devices.get", body: json({ id: "demo" }) } as const;
+  expect(verifyProbeResponse(device, "demo")).toBe(true);
+  expect(verifyProbeResponse(device, "other")).toBe(false);
 });
 
 test("device id is exactly one encoded path segment", () => {

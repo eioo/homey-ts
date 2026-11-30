@@ -84,6 +84,8 @@ Create `.probe/` first and keep it ignored. The curl response is raw private hou
 
 Only device list/get and zone list are allowlisted. Later reads require route confirmation and operator opt-in. There is no separate error endpoint or write command. Use offline synthetic error fixtures for cases that cannot be observed safely.
 
+For permission checks, `--live --verify-only` validates the response against the current SDK projection without saving a capture. A successful decode is evidence for that operation and hub, not a complete response schema.
+
 Collect samples across the Hue light and other explicitly permitted device classes. One light cannot establish optionality, nullability or all capability types. Compare list vs individual device, available vs unavailable where naturally observed, standard and custom capabilities, and firmware/model differences if more testers contribute. Do not force devices offline to collect samples.
 
 ### 1D. Sanitize and derive types
