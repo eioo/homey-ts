@@ -1,5 +1,6 @@
 import type { HomeyDeviceSnapshot } from "../types/device.js";
 import { decodeCapabilityStates } from "./decode-capabilities.js";
+import { encodeDeviceId } from "./device-id.js";
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -19,8 +20,8 @@ function decodeOptionalText(
 export function decodeDevice(value: unknown): HomeyDeviceSnapshot {
   if (!isObject(value)) throw new Error("Invalid device response: expected an object.");
   const id = value.id;
-  if (!Object.hasOwn(value, "id") || typeof id !== "string" || !id.trim()) {
-    throw new Error("Invalid device response: expected a non-empty string ID.");
+  if (!Object.hasOwn(value, "id") || typeof id !== "string" || encodeDeviceId(id) === undefined) {
+    throw new Error("Invalid device response: expected an ID usable as a path segment.");
   }
 
   const name = decodeOptionalText(value, "name");

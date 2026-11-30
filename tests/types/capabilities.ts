@@ -34,6 +34,15 @@ export async function testCatalog(options: HomeyOptions) {
   const homey = new Homey(options, { demo_enum: ["a", "b"], demo_number: "number" } as const);
   // @ts-expect-error Catalog types cannot be supplied without the runtime catalog.
   new Homey<{ demo_enum: readonly ["a", "b"] }>(options);
+  // @ts-expect-error Dotted catalog keys would conflict with suffix lookup.
+  new Homey(options, { demo: "number", "demo.mode": "boolean" });
+  // @ts-expect-error Base IDs start with a lowercase letter.
+  new Homey(options, { _demo: "number" });
+  // @ts-expect-error Base IDs have no uppercase letters or hyphens.
+  new Homey(options, { demoX: "number", "demo-x": "number" });
+  // @ts-expect-error Numeric keys are not base IDs.
+  new Homey(options, { 1: "number" });
+  new Homey(options, { demo_123: "number" });
   const device = await homey.devices.get("demo");
   const mode: "a" | "b" | null = await device.get("demo_enum.example");
   const measure: number | null | undefined = device.peek("demo_number");

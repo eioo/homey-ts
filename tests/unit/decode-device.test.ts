@@ -1,6 +1,5 @@
 import { expect, test } from "bun:test";
 import { decodeDevice, decodeDeviceList } from "../../src/internal/decode-device.js";
-import { getCapabilityValue } from "../../src/capabilities.js";
 
 test("projects a synthetic device map with capability states", async () => {
   const fixture = new URL("../../fixtures/devices/synthetic-list.json", import.meta.url);
@@ -15,10 +14,9 @@ test("projects a synthetic device map with capability states", async () => {
     note: null,
     capabilities: ["onoff", "dim", "light_mode", "vendor.custom#fake-device-123"],
   });
-  expect(getCapabilityValue(device, "onoff")).toBe(true);
-  expect(getCapabilityValue(device, "dim")).toBeNull();
-  expect(getCapabilityValue(device, "light_mode")).toBe("color");
   expect(device.capabilityStates?.get("onoff")).toEqual({ value: true, setable: true });
+  expect(device.capabilityStates?.get("dim")?.value).toBeNull();
+  expect(device.capabilityStates?.get("light_mode")?.value).toBe("color");
   expect(device.capabilityStates?.get("vendor.custom#fake-device-123")?.value).toBeObject();
 });
 
@@ -34,9 +32,7 @@ test("preserves raw unknowns and missing values without claiming known types", (
   });
   expect(device.capabilityStates?.get("onoff")).toEqual({});
   expect(device.capabilityStates?.get("dim")?.value).toBe("new format");
-  expect(getCapabilityValue(device, "dim")).toBeUndefined();
-  expect(getCapabilityValue(device, "light_mode")).toBeUndefined();
-  expect(getCapabilityValue(device, "onoff")).toBeUndefined();
+  expect(device.capabilityStates?.get("light_mode")?.value).toBe("future-mode");
   expect(device.capabilityStates?.get("__proto__")?.value).toBe(false);
   expect(() => decodeDevice({ id: "demo", capabilitiesObj: { dim: { setable: "yes" } } })).toThrow(
     "boolean capability flag",

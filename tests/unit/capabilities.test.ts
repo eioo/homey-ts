@@ -1,6 +1,8 @@
 import { expect, test } from "bun:test";
-import { getCapabilityIds, getCapabilityValue } from "../../src/capabilities.js";
+import { createCapabilityReader, getCapabilityIds } from "../../src/capabilities.js";
 import { decodeDevice } from "../../src/internal/decode-device.js";
+
+const getCapabilityValue = createCapabilityReader();
 
 test("reads safety and stuck alarms without coercing values", () => {
   const device = decodeDevice({

@@ -5,6 +5,7 @@ import type { ZonesManager } from "./managers/zones.js";
 import { createTransport } from "./transport.js";
 import type { HomeyOptions } from "./transport.js";
 import type { CapabilityCatalog } from "./types/capability.js";
+import type { CatalogKeys } from "./internal/capability-id.js";
 
 /** Client for the local Homey Web API. Construction makes no network requests. */
 export class Homey<const C extends CapabilityCatalog = {}> {
@@ -15,7 +16,7 @@ export class Homey<const C extends CapabilityCatalog = {}> {
 
   constructor(
     options: HomeyOptions,
-    ...[catalog]: [catalog: C] | (keyof C extends never ? [] : never)
+    ...[catalog]: [catalog: C & CatalogKeys<NoInfer<C>>] | (keyof C extends never ? [] : never)
   ) {
     const transport = createTransport(options);
     this.devices = createDevicesManager<C>(transport, catalog);

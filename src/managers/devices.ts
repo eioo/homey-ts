@@ -1,4 +1,5 @@
 import { decodeDevice, decodeDeviceList } from "../internal/decode-device.js";
+import { encodeDeviceId } from "../internal/device-id.js";
 import {
   createCapabilityReader,
   getCapabilityIds,
@@ -25,14 +26,11 @@ export interface DevicesManager<C extends CapabilityCatalog = {}> {
 const path = "/api/manager/devices/device";
 
 function devicePath(id: string): string {
-  if (typeof id !== "string" || !id.trim() || id === "." || id === "..") {
-    throw new TypeError("Homey device ID must be non-empty and cannot be a dot segment.");
+  const segment = encodeDeviceId(id);
+  if (segment === undefined) {
+    throw new TypeError("Homey device ID must be usable as a URL path segment.");
   }
-  try {
-    return `${path}/${encodeURIComponent(id)}`;
-  } catch {
-    throw new TypeError("Homey device ID contains invalid characters.");
-  }
+  return `${path}/${segment}`;
 }
 
 export function createDevicesManager<C extends CapabilityCatalog>(

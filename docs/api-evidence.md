@@ -85,6 +85,8 @@ The light write interface uses the pinned V3 Local route above and sends only `{
 
 The device decoder validates a small projection: ID (required for identity and map normalization), optional name/class/capability IDs, optional nullable note, and an optional capability state map. The map uses exact wire keys and retains only the raw `value` and optional boolean `getable`/`setable` flags; timestamps and other metadata stay out. The typed helper checks a small reviewed set of standard values at runtime, without guessing read-side ranges or inferring device support. Incompatible values stay available as `unknown` and are not promoted to the typed view. The synthetic device-list fixture covers the same envelope without copying household data. The private captures remain ignored and are not required by CI.
 
+The SDK also rejects device IDs that cannot be encoded as one URL path segment, including dot segments. This is an SDK invariant so listed handles can make requests, not an upstream ID format claim. One invalid ID makes the list response invalid, even when a class filter is supplied.
+
 The zone list decoder validates a non-empty string ID matching its map key, optional name, and optional string or null parent. It does not infer root status, validate the zone graph, or resolve device or parent references. `fixtures/zones/synthetic-list.json` exercises the observed envelope and both parent types without copying data.
 
 **Zone read follow-up (2026-11-30):** One authorized `zones.list` GET returned HTTP 200 JSON and passed `decodeZoneList` in memory. No response was saved. The operator confirmed the same key has access to all API endpoints; this is not a least-privilege test. Minimum grants for device and zone reads remain unverified.

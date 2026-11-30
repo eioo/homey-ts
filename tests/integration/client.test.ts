@@ -86,6 +86,39 @@ test("get encodes path segments and rejects invalid inputs and mismatched IDs", 
   expect(requests).toHaveLength(1);
 });
 
+test("rejects an unaddressable device even when class filtering would exclude it", async () => {
+  for (const id of [".", "..", String.fromCharCode(0xd800)]) {
+    const homey = new Homey({
+      ...config,
+      fetch: async () => Response.json({ light: { id: "light", class: "light" }, [id]: { id } }),
+    });
+    await expect(homey.devices.list({ class: "light" })).rejects.toMatchObject({
+      operation: "devices.list",
+      details: { kind: "invalid-response", status: 200 },
+    });
+  }
+});
+
+test("lists and refreshes a device whose ID needs path encoding", async () => {
+  const id = "démo/part?#";
+  const wire = { id, capabilitiesObj: { onoff: { value: true } } };
+  const requests: string[] = [];
+  const homey = new Homey({
+    ...config,
+    async fetch(url) {
+      requests.push(url.pathname);
+      return Response.json(requests.length === 1 ? { [id]: wire } : wire);
+    },
+  });
+  const [device] = await homey.devices.list();
+  expect(device?.id).toBe(id);
+  expect(await device?.get("onoff")).toBe(true);
+  expect(requests).toEqual([
+    "/api/manager/devices/device",
+    "/api/manager/devices/device/d%C3%A9mo%2Fpart%3F%23",
+  ]);
+});
+
 test("reads reported presence and typed or raw values from one device snapshot", async () => {
   const wire: unknown = await Bun.file(
     new URL("../../fixtures/devices/synthetic-get.json", import.meta.url),
@@ -113,6 +146,16 @@ test("reads reported presence and typed or raw values from one device snapshot",
   expect(device.has("vendor.reading#demo")).toBe(true);
   expect(device.peekCustom("vendor.reading#demo")).toEqual({ sample: 4 });
   expect(requests).toEqual(["/api/manager/devices/device/demo-dimmer"]);
+});
+
+test("rejects invalid keys from dynamically supplied catalogs without making a request", () => {
+  const fetch = () => {
+    throw new Error("Constructor must not fetch.");
+  };
+  for (const id of ["demo.mode", "_demo", "Demo", "demo-x", "1demo", "", "é", "demo\n"]) {
+    const catalog: Record<string, "number" | "boolean"> = { demo: "number", [id]: "boolean" };
+    expect(() => new Homey({ ...config, fetch }, catalog)).toThrow(/catalog keys/);
+  }
 });
 
 test("local catalog validates reads while custom reads preserve raw values", async () => {

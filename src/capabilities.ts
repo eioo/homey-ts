@@ -2,20 +2,16 @@ import type {
   CapabilityBase,
   CapabilityCatalog,
   CapabilityValue,
-  ReadableCapabilityMap,
   WritableLightCapabilityMap,
 } from "./types/capability.js";
 import type { HomeyDeviceSnapshot } from "./types/device.js";
+import { isCapabilityBaseId } from "./internal/capability-id.js";
 
 const finiteNumber = (value: unknown) =>
   typeof value === "number" && Number.isFinite(value) ? value : undefined;
 const readBoolean = (value: unknown) => (typeof value === "boolean" ? value : undefined);
 
-type BaseCapabilityId = keyof ReadableCapabilityMap;
-
-const readers: {
-  [K in keyof ReadableCapabilityMap]: (value: unknown) => ReadableCapabilityMap[K] | undefined;
-} = {
+const readers = {
   alarm_battery: readBoolean,
   alarm_co: readBoolean,
   alarm_contact: readBoolean,
@@ -29,7 +25,8 @@ const readers: {
   light_hue: finiteNumber,
   light_saturation: finiteNumber,
   light_temperature: finiteNumber,
-  light_mode: (value) => (value === "color" || value === "temperature" ? value : undefined),
+  light_mode: (value: unknown) =>
+    value === "color" || value === "temperature" ? value : undefined,
   measure_battery: finiteNumber,
   measure_co2: finiteNumber,
   measure_humidity: finiteNumber,
@@ -38,10 +35,14 @@ const readers: {
   measure_temperature: finiteNumber,
   meter_power: finiteNumber,
   target_temperature: finiteNumber,
-  thermostat_mode: (value) =>
+  thermostat_mode: (value: unknown) =>
     value === "auto" || value === "heat" || value === "cool" || value === "off" ? value : undefined,
-  windowcoverings_state: (value) =>
+  windowcoverings_state: (value: unknown) =>
     value === "up" || value === "idle" || value === "down" ? value : undefined,
+};
+
+export type DefaultCapabilityValues = {
+  [K in keyof typeof readers]: Exclude<ReturnType<(typeof readers)[K]>, undefined>;
 };
 
 function getBaseCapabilityId(id: string): string | undefined {
@@ -79,13 +80,28 @@ export function readRawCapability(device: HomeyDeviceSnapshot, id: string): unkn
   return device.capabilityStates?.get(id)?.value;
 }
 
-/** Read a built-in capability by its exact reported ID. */
-export const getCapabilityValue = createCapabilityReader();
+type Reader = (value: unknown) => boolean | number | string | undefined;
+
+function catalogReader(kind: unknown): Reader {
+  if (kind === "number") return finiteNumber;
+  if (kind === "boolean") return readBoolean;
+  if (kind === "string") return (value) => (typeof value === "string" ? value : undefined);
+  if (Array.isArray(kind) && Array.from(kind).every((entry) => typeof entry === "string")) {
+    const allowed = new Set<unknown>(kind);
+    return (value) => (typeof value === "string" && allowed.has(value) ? value : undefined);
+  }
+  throw new TypeError("Invalid Homey capability catalog descriptor.");
+}
 
 export function createCapabilityReader<C extends CapabilityCatalog = {}>(catalog?: C) {
-  const extra = new Map<string, CapabilityCatalog[string]>();
-  for (const [id, kind] of Object.entries(catalog ?? {})) {
-    extra.set(id, typeof kind === "string" ? kind : [...kind]);
+  const byBase = new Map<string, Reader>(Object.entries(readers));
+  if (catalog !== undefined) {
+    for (const id of Reflect.ownKeys(catalog)) {
+      if (typeof id !== "string" || !isCapabilityBaseId(id)) {
+        throw new TypeError("Homey capability catalog keys must match [a-z][a-z0-9_]*.");
+      }
+      if (!byBase.has(id)) byBase.set(id, catalogReader(catalog[id]));
+    }
   }
 
   return function read<K extends CapabilityBase<C>>(
@@ -94,23 +110,11 @@ export function createCapabilityReader<C extends CapabilityCatalog = {}>(catalog
   ): CapabilityValue<C, K> | null | undefined {
     const base = getBaseCapabilityId(id);
     if (base === undefined) return undefined;
-    const builtin = Object.hasOwn(readers, base) ? readers[base as BaseCapabilityId] : undefined;
-    const kind = extra.get(base);
-    if (!builtin && kind === undefined) return undefined;
+    const reader = byBase.get(base);
+    if (!reader) return undefined;
     const value = readRawCapability(device, id);
     if (value === null) return null;
-    const decoded = builtin
-      ? builtin(value)
-      : kind === "number"
-        ? finiteNumber(value)
-        : typeof kind === "string"
-          ? typeof value === kind
-            ? value
-            : undefined
-          : typeof value === "string" && kind?.includes(value)
-            ? value
-            : undefined;
     // Runtime lookup and CapabilityValue both give built-ins precedence over catalog entries.
-    return decoded as CapabilityValue<C, K> | undefined;
+    return reader(value) as CapabilityValue<C, K> | undefined;
   };
 }

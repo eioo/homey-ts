@@ -149,7 +149,7 @@ const device = await homey.devices.get("your-device-id");
 const moisture = device.peek("measure_moisture"); // number | null | undefined
 ```
 
-The default types take precedence on overlap. The catalog adds read types; it does not guarantee device support or add writes.
+Catalog keys must start with a lowercase letter and contain only lowercase letters, digits, and underscores. Use dotted IDs on device reads, not as catalog keys. The default types take precedence on overlap. The catalog adds read types; it does not guarantee device support or add writes.
 
 ## API keys
 
