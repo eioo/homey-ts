@@ -46,6 +46,7 @@ try {
     "package/dist/types/capability.d.ts",
     "package/dist/types/capability.js",
     "package/package.json",
+    "package/site/logo.svg",
   ].sort();
   if (JSON.stringify(contents) !== JSON.stringify(expected)) {
     throw new Error(
@@ -58,12 +59,15 @@ try {
   const packed = join(modules, "homey-ts");
   renameSync(join(temp, "package"), packed);
   const readme = readFileSync(join(packed, "README.md"), "utf8");
-  const quickStart = readme.split("## Quick start\n")[1]?.split("\n## ")[0];
-  const example = quickStart?.match(/```ts\n([\s\S]*?)\n```/)?.[1];
-  if (!example) throw new Error("Quick start example missing from packaged README.");
+  const sections = ["Quick start", "Examples"].map((heading) => {
+    const section = readme.split(`## ${heading}\n`)[1]?.split("\n## ")[0] ?? "";
+    const snippets = Array.from(section.matchAll(/```ts\n([\s\S]*?)\n```/g), (match) => match[1]);
+    if (snippets.length === 0) throw new Error(`${heading} snippets missing from packaged README.`);
+    return snippets.join("\n\n");
+  });
   writeFileSync(
     join(temp, "readme.mts"),
-    `declare const process: { env: Record<string, string | undefined> };\n${example}\n`,
+    `declare const process: { env: Record<string, string | undefined> };\n${sections.join("\n\n")}\n`,
   );
   writeFileSync(
     join(temp, "verify.mjs"),
@@ -118,7 +122,9 @@ await light.set('dim', true);
     ],
     temp,
   );
-  console.log("Packed ESM, export encapsulation, declarations and README example verified in Bun.");
+  console.log(
+    "Packed ESM, export encapsulation, declarations and README examples verified in Bun.",
+  );
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }

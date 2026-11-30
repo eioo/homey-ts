@@ -1,6 +1,19 @@
-# homey-ts
+<p align="center">
+  <img src="site/logo.svg" width="96" height="96" alt="House outline with code brackets" />
+</p>
 
-Unofficial TypeScript SDK for the local Homey Web API. List devices and zones, read capability values, and control supported lights. ESM only, with native `fetch` and no runtime dependencies. No cloud authentication or realtime subscriptions.
+<h1 align="center">homey-ts</h1>
+
+<p align="center"><strong>A typed, local-first SDK for Homey.</strong></p>
+
+<p align="center">
+  <a href="https://eioo.github.io/homey-ts/">Project site</a> ·
+  <a href="https://eioo.github.io/homey-ts/api/">API reference</a> ·
+  <a href="https://github.com/eioo/homey-ts/actions/workflows/ci.yml">CI</a> ·
+  <a href="#roadmap">Roadmap</a>
+</p>
+
+List devices and zones, read typed capability values, and control supported lights directly over your local network. Built for Bun, with native `fetch` and zero runtime dependencies. No cloud authentication or realtime subscriptions.
 
 ## Installation
 
@@ -16,6 +29,8 @@ From a Bun app, run `bun add /path/to/homey-ts-0.1.0.tgz`.
 
 ## Quick start
 
+Set `HOMEY_ADDRESS` to your trusted local Homey origin and `HOMEY_API_KEY` to a local key. See [API keys](#api-keys) for setup and permissions.
+
 ```ts
 import { Homey } from "homey-ts";
 
@@ -24,18 +39,27 @@ if (!address || !token) throw new Error("Set HOMEY_ADDRESS and HOMEY_API_KEY.");
 const homey = new Homey({ address, token });
 
 const lights = await homey.devices.list({ class: "light" });
-console.table(lights.map(({ id, name }) => ({ id, name })));
-
-const light = await homey.devices.get("your-device-id");
-const brightness = light.peek("dim"); // number | null | undefined; no extra request
-
-// This changes the physical light. Uncomment only if intended and your key permits control.
-// if (light.has("onoff")) await light.set("onoff", true);
-// if (light.has("dim")) await light.set("dim", 0.75);
-// if (light.has("light_hue")) await light.set("light_hue", 0.5);
+console.table(
+  lights.map((light) => ({
+    id: light.id,
+    name: light.name,
+    on: light.peek("onoff"),
+    brightness: light.peek("dim"),
+  })),
+);
 ```
 
-### Read capabilities
+## Examples
+
+These examples build on the quick start and reuse the `light` fetched in the first example. Replace `your-device-id` with an ID from the table.
+
+### Read fresh state
+
+```ts
+const light = await homey.devices.get("your-device-id");
+const lastBrightness = light.peek("dim"); // number | null | undefined
+const currentBrightness = await light.get("dim"); // number | null
+```
 
 `devices.list()` lists all devices. `list({ class: "light" })` filters locally after one GET. Each returned device is a snapshot with the same methods as a device from `devices.get(id)`.
 
@@ -52,23 +76,67 @@ Typed reads accept standard dotted IDs, such as `measure_temperature.inside`, an
 
 ### Control a light
 
+This changes the physical light. Choose the device deliberately and use a key that permits control.
+
+```ts
+if (light.has("dim")) {
+  await light.set("dim", 0.75);
+}
+```
+
 `light.set(id, value)` supports `onoff`, `dim`, `light_hue`, `light_saturation`, `light_temperature`, and `light_mode`. Numeric values must be between 0 and 1. The SDK rejects writes when the snapshot's explicit list omits the capability or its state marks it non-writable. Otherwise Homey decides whether to accept the write; `has()` does not grant permission. The SDK sends one PUT, does not retry, and does not update the snapshot. Success means Homey acknowledged the request, not that the physical light reached the requested state. Writes are tested with mocked fetch only.
 
 If a write times out or is cancelled after dispatch, Homey may still apply it. Check the current state before deciding whether to try again.
 
-### Zones and errors
+### Find a device's room
 
-Use `homey.zones.list()` to fetch rooms. Match `device.zone` to a zone's `id`; the reference may be missing or unmatched. `device.available` is a snapshot flag, not a live reachability check.
+```ts
+const zones = await homey.zones.list();
+const room = zones.find((zone) => zone.id === light.zone);
+console.log(room?.name ?? "Unknown room");
+```
+
+`device.zone` may be missing or unmatched. `device.available` is a snapshot flag, not a live reachability check.
+
+### Handle request errors
+
+```ts
+import { HomeyError } from "homey-ts";
+
+try {
+  await homey.devices.list({ signal: AbortSignal.timeout(2_000) });
+} catch (error) {
+  if (!(error instanceof HomeyError)) throw error;
+  console.error(error.operation, error.details.kind, error.message);
+}
+```
 
 Construction does not make a request. Network methods take optional `{ signal }` for cancellation and use the configured `timeoutMs` (10 seconds by default). On request failure, narrow `error instanceof HomeyError`, then check `error.details.kind` and, for HTTP or invalid-response errors, `error.details.status`. Error messages do not include credentials or response bodies.
 
-### API keys
+## API keys
 
 Create a local API key in the [Homey Web App](https://my.homey.app/) using the smallest required permissions. Local API keys do not require an OAuth callback URL. See [Homey's API key guide](https://support.homey.app/hc/en-us/articles/8178797067292-Create-and-use-API-Keys-on-Homey-Pro). The initial target is a Homey Pro with local API-key support; compatibility beyond tested hardware is not claimed.
 
 The local API spec declares `homey.device.readonly` for device reads, `homey.zone.readonly` for zone listing, and `homey.device.control` for capability writes. Minimum key permissions remain unverified on hardware.
 
 Keep keys on a trusted backend, never in a public browser bundle. For a single-light dashboard, expose only the allowed device and operations through your own backend. Plain HTTP on a LAN is not encrypted; use a trusted network or verified HTTPS when available.
+
+## Roadmap
+
+### Available today
+
+- [x] Local API-key authentication, device listing and filtering, and zone listing.
+- [x] Typed capability reads from a snapshot or a fresh request.
+- [x] Typed writes for selected light capabilities. Tested with mocked responses; not yet verified on hardware.
+- [x] Hosted [API reference](https://eioo.github.io/homey-ts/api/) and offline CI checks.
+
+### Next
+
+- [ ] Publish the first npm release.
+- [ ] Verify light writes on real hardware and document compatibility across more Homey models and firmware versions.
+- [ ] Confirm the minimum API-key permissions needed for reads and writes.
+
+Realtime subscriptions, cloud authentication, and broader API coverage are not implemented or scheduled for the first release.
 
 ## Development
 
@@ -86,7 +154,7 @@ Run `bun run site:build` and open `out/site/index.html` to preview the landing p
 
 Run `bun run docs` for the standalone TypeDoc reference at `out/api-docs/index.html`. TypeDoc builds from `src/index.ts` and its TSDoc comments; TypeScript is pinned to 6.0.3 for TypeDoc compatibility.
 
-Oxlint and Oxfmt enforce lint and formatting; `tsc` checks types and emits ESM and declarations. `dev` watches type checks; `test:watch` watches offline tests. `check` runs format verification, lint, typecheck and `bun test`. CI tests the packed ESM in Bun 1.4.3 and type-checks the quick start against the packed declarations.
+Oxlint and Oxfmt enforce lint and formatting; `tsc` checks types and emits ESM and declarations. `dev` watches type checks; `test:watch` watches offline tests. `check` runs format verification, lint, typecheck and `bun test`. CI tests the packed ESM in Bun 1.4.3 and type-checks the README examples against the packed declarations.
 
 The [device manager](src/managers/devices.ts) binds validated snapshots to the client. [Capability validators](src/capabilities.ts) own the supported value rules, and the [transport](src/transport.ts) handles requests, timeouts, and errors. See the [API evidence ledger](docs/api-evidence.md) for which behavior is documented, observed on hardware, or only tested with mocks.
 

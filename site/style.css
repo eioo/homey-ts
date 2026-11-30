@@ -42,12 +42,11 @@ header {
   border-bottom: 1px solid var(--line);
 }
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-weight: 750;
   text-decoration: none;
-}
-.wordmark span {
-  color: var(--accent);
-  margin-inline-end: 0.25rem;
 }
 .hero {
   display: grid;
