@@ -17,6 +17,7 @@ export async function testHandle(light: HomeyDevice, id: "dim" | "onoff") {
 export function testSnapshot(device: HomeyDevice, id: string) {
   const dim: number | null | undefined = device.peek("dim");
   const motion: boolean | null | undefined = device.peek("alarm_motion.hall");
+  const stuck: boolean | null | undefined = device.peek("alarm_stuck.motor");
   const mode: "auto" | "heat" | "cool" | "off" | null | undefined = device.peek(
     "thermostat_mode.upstairs",
   );
@@ -26,5 +27,12 @@ export function testSnapshot(device: HomeyDevice, id: string) {
   device.peek(id);
   // @ts-expect-error A raw value is unknown until narrowed.
   const custom: string = device.capabilityStates?.get(id)?.value;
-  return { dim, motion, mode, wrong, custom };
+  return { dim, motion, stuck, mode, wrong, custom };
+}
+
+export async function testSafetyAlarm(device: HomeyDevice) {
+  const safety: boolean | null = await device.get("alarm_safety");
+  // @ts-expect-error Typing an alarm for reads does not make it writable.
+  await device.set("alarm_safety", true);
+  return safety;
 }

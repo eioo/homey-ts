@@ -72,7 +72,7 @@ const currentBrightness = await light.get("dim"); // number | null
 
 Use `peek()` when displaying multiple values or looping over devices. It returns `null` for an explicit null and `undefined` for missing or unrecognized values. `get()` returns `null` for all three and does not update the snapshot. To refresh several values together, fetch the device once and call `peek()` on the new snapshot.
 
-Typed reads accept standard dotted IDs, such as `measure_temperature.inside`, and look up the exact ID. Use `light.capabilityStates?.get(id)?.value` for custom values, which remain `unknown`. `capabilities` uses Homey's list when present, even if empty, and falls back to state keys otherwise. See [Homey's built-in capability reference](https://apps-sdk-v3.developer.homey.app/tutorial-device-capabilities.html) for the wider catalog.
+Typed reads cover a [reviewed subset](https://eioo.github.io/homey-ts/api/interfaces/ReadableCapabilityMap.html) of [Homey's built-in catalog](https://apps-sdk-v3.developer.homey.app/tutorial-device-capabilities.html). They accept dotted IDs such as `measure_temperature.inside` and look up the exact ID. Built-in IDs outside that subset and custom IDs still appear in `device.capabilities` when reported by the device. Use `device.capabilityStates?.get(id)?.value` to read those snapshot values, then narrow the `unknown` value before use. `capabilities` uses Homey's list when present, even if empty, and falls back to state keys otherwise.
 
 ### Control a light
 
@@ -135,6 +135,7 @@ Keep keys on a trusted backend, never in a public browser bundle. For a single-l
 - [ ] Publish the first npm release.
 - [ ] Verify light writes on real hardware and document compatibility across more Homey models and firmware versions.
 - [ ] Confirm the minimum API-key permissions needed for reads and writes.
+- [ ] Expand typed capability coverage. Full catalog redistribution remains pending license clarification.
 
 Realtime subscriptions, cloud authentication, and broader API coverage are not implemented or scheduled for the first release.
 

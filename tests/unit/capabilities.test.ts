@@ -2,6 +2,20 @@ import { expect, test } from "bun:test";
 import { getCapabilityIds, getCapabilityValue } from "../../src/capabilities.js";
 import { decodeDevice } from "../../src/internal/decode-device.js";
 
+test("reads safety and stuck alarms without coercing values", () => {
+  const device = decodeDevice({
+    id: "demo",
+    capabilitiesObj: {
+      alarm_safety: { value: false },
+      alarm_stuck: { value: "true" },
+      "alarm_stuck.motor": { value: true },
+    },
+  });
+  expect(getCapabilityValue(device, "alarm_safety")).toBe(false);
+  expect(getCapabilityValue(device, "alarm_stuck")).toBeUndefined();
+  expect(getCapabilityValue(device, "alarm_stuck.motor")).toBe(true);
+});
+
 test("enumerates reported IDs with the same precedence as the presence check", () => {
   const capabilitiesObj = { "measure_temperature.inside": {}, "vendor.id#demo": {} };
   const wire = { id: "demo", capabilitiesObj };

@@ -1,12 +1,14 @@
 import type { RequestOptions } from "../transport.js";
 
-/** Reviewed standard capability values. Does not imply device support or writability. */
+/** Reviewed subset of Homey's standard capability values. Does not imply device support or writability. */
 export interface ReadableCapabilityMap {
   alarm_battery: boolean;
   alarm_co: boolean;
   alarm_contact: boolean;
   alarm_motion: boolean;
+  alarm_safety: boolean;
   alarm_smoke: boolean;
+  alarm_stuck: boolean;
   alarm_water: boolean;
   onoff: boolean;
   dim: number;

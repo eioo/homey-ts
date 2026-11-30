@@ -21,6 +21,8 @@ Bootstrap snapshot and authorized read-only follow-up, 2026-11-30. Live observat
 
 - Further hand-reviewed reads: `alarm_co`, `alarm_smoke`, and `alarm_water` are boolean; `measure_co2`, `measure_humidity`, and `measure_luminance` are numeric. The pinned definitions list `auto`, `heat`, `cool`, `off` for `thermostat_mode` and `up`, `idle`, `down` for `windowcoverings_state`. Unknown literals are not coerced; the raw value remains accessible. No upstream catalog assets were copied.
 
+- `alarm_safety` and `alarm_stuck` are boolean in the pinned `homey-lib` definitions. Both have typed reads; neither was added to the write allowlist. Coverage comparison against that version: 24 of 184 built-in IDs have typed readers. This is not a count of live device support or necessarily the count in the current online catalog.
+
 ## CLI verification
 
 Installed in an isolated temporary Bun project with `bun add --exact --ignore-scripts homey@4.6.4 homey-api@3.21.3 homey-lib@2.54.0`. Ran `homey --version`, `homey api --help`, `homey api schema --help`, and all four commands below via that project's `node_modules/.bin/homey` with an empty temporary HOME. No login, discovery, or Homey target was needed.
