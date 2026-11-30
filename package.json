@@ -22,7 +22,7 @@
     "dev": "tsc --watch --noEmit",
     "build": "tsc -p tsconfig.build.json",
     "docs": "typedoc",
-    "site:build": "bun run docs --out out/site/api && cp site/index.html site/style.css site/logo.svg out/site/",
+    "site:build": "bun run docs --out out/site/api && cp site/index.html site/style.css site/logo.svg out/site/ && bun scripts/verify-site.ts",
     "test": "bun test",
     "test:watch": "bun test --watch",
     "typecheck": "tsc --noEmit",
