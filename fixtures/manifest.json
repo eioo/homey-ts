@@ -11,6 +11,16 @@
       "permissionsObserved": null
     },
     {
+      "path": "devices/synthetic-get.json",
+      "operation": "devices.get",
+      "provenance": "Handwritten synthetic input matching the observed single-device envelope; no capture values copied",
+      "purpose": "Exercise public capability presence and value reads, exact IDs, and custom raw state",
+      "model": null,
+      "firmware": null,
+      "statusObserved": null,
+      "permissionsObserved": null
+    },
+    {
       "path": "zones/synthetic-list.json",
       "operation": "zones.list",
       "provenance": "Handwritten synthetic input matching the observed envelope; no capture values copied",

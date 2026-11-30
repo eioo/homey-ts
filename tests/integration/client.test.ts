@@ -1,5 +1,11 @@
 import { expect, test } from "bun:test";
-import { Homey, HomeyError } from "../../src/index.js";
+import {
+  getCapabilityValue,
+  hasCapability,
+  Homey,
+  HomeyError,
+  isReadableCapabilityId,
+} from "../../src/index.js";
 
 const config = { address: "https://homey.example.invalid", token: "test-only-token" };
 
@@ -84,4 +90,28 @@ test("get encodes path segments and rejects invalid inputs and mismatched IDs", 
     HomeyError,
   );
   expect(requests).toHaveLength(1);
+});
+
+test("reads reported presence and typed or raw values from one device snapshot", async () => {
+  const wire: unknown = await Bun.file(
+    new URL("../../fixtures/devices/synthetic-get.json", import.meta.url),
+  ).json();
+  const requests: string[] = [];
+  const homey = new Homey({
+    ...config,
+    async fetch(url, init) {
+      requests.push(url.pathname);
+      expect(init.method).toBe("GET");
+      return Response.json(wire);
+    },
+  });
+  const device = await homey.devices.get("demo-dimmer");
+  const readings = device.capabilities
+    ?.filter(isReadableCapabilityId)
+    .map((id) => getCapabilityValue(device, id));
+  expect(readings).toEqual([false, null, 21]);
+  expect(hasCapability(device, "dim")).toBe(true);
+  expect(hasCapability(device, "light_hue")).toBe(false);
+  expect(device.capabilityStates?.get("vendor.reading#demo")?.value).toEqual({ sample: 4 });
+  expect(requests).toEqual(["/api/manager/devices/device/demo-dimmer"]);
 });

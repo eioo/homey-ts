@@ -81,6 +81,8 @@ The device decoder validates a small projection: ID (required for identity and m
 
 The zone list decoder validates a non-empty string ID matching its map key, optional name, and optional string or null parent. It does not infer root status, validate the zone graph, or resolve device or parent references. `fixtures/zones/synthetic-list.json` exercises the observed envelope and both parent types without copying data. Model, firmware, behavior across hubs, and minimal key permissions remain unverified.
 
+`fixtures/devices/synthetic-get.json` exercises the single-device envelope through the public client. Its capability combination and values are invented, including the custom object state and dotted temperature ID. They are regression inputs, not observations about any model. The integration test checks that capability helpers use the returned snapshot without another GET.
+
 ## Generation and next evidence gate
 
 `bun run generate -- <local-v3-spec-or-full-cli-schema.json>` prints a deterministic local inventory of three reviewed GET operations with input SHA-256. It rejects missing or changed route/request metadata, does not generate response types, and does not feed the live allowlist. Keep its output private; use pinned local data before comparing merged exports. CI tests the generator against synthetic input without upstream packages.

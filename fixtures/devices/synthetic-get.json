@@ -1,0 +1,12 @@
+{
+  "id": "demo-dimmer",
+  "name": "Example dimmer",
+  "class": "light",
+  "capabilities": ["onoff", "dim", "measure_temperature.inside", "vendor.reading#demo"],
+  "capabilitiesObj": {
+    "onoff": { "value": false, "getable": true },
+    "dim": { "value": null },
+    "measure_temperature.inside": { "value": 21 },
+    "vendor.reading#demo": { "value": { "sample": 4 } }
+  }
+}
