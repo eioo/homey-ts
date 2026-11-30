@@ -1,6 +1,6 @@
 # Implementation plan: homey-ts
 
-Status: offline bootstrap implemented. The local device list request has worked for the project owner; no live response payloads have been captured or inspected in this session. Next milestone: owner-authorized evidence collection.
+Status: offline bootstrap and first owner-authorized read-only captures completed. Device list/get and zone list observations are in the evidence ledger. A minimal internal device decoder is implemented; public transport and manager remain pending.
 
 ## Phase 0 — Bootstrap
 
@@ -159,4 +159,4 @@ Phase 4 may follow the first release rather than block it.
 
 ## Immediate next action
 
-Have the owner run the read-only commands in [README.md](README.md#api-discovery), compare list/get samples, and review the sanitized payloads before implementing the first device decoder. No real device changes during testing; only the privately designated test light could be considered for a future strictly necessary write test, with separate approval.
+Implement the injectable read-only SDK transport and connect device list/get to the internal decoder using mocked HTTP tests. Keep capability metadata provisional pending further evidence. No real device changes during testing; only the privately designated test light could be considered for a future strictly necessary write test, with separate approval.

@@ -1,6 +1,6 @@
 # Homey API evidence
 
-Bootstrap snapshot, 2026-11-30. **No live requests.** The owner's earlier successful list request establishes connectivity on one Homey, not its wire contract. All repository fixtures are synthetic. No upstream assets, declarations, or source files are redistributed here.
+Bootstrap snapshot and authorized read-only follow-up, 2026-11-30. Live observations cover one Homey Pro; specific model and firmware were not captured. All repository fixtures are synthetic. No upstream assets, declarations, or source files are redistributed here.
 
 ## Sources and licensing
 
@@ -48,7 +48,7 @@ Help confirms `--manager` accepts the manager ID, camel-case ID or spec key; `--
 
 ## Local endpoint ledger
 
-All rows cite V3 Local `3.21.3`; methods, paths and scopes were verified against its bundled assets and CLI export. Model, firmware, actual HTTP status/content type, error body and scope enforcement are unobserved for all rows. No mutations supported by the probe.
+All rows cite V3 Local `3.21.3`; methods, paths and scopes were verified against its bundled assets and CLI export. See below for live observations. No mutations supported by the probe.
 
 | Operation                             | Method and path                                                      | Declared scope          | Evidence and open questions                                                                                                                                                                                                                                                                       |
 | ------------------------------------- | -------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -56,6 +56,18 @@ All rows cite V3 Local `3.21.3`; methods, paths and scopes were verified against
 | `devices.get` / `getDevice`           | `GET /api/manager/devices/device/:id`                                | `homey.device.readonly` | CRUD `getOne`; compare raw shape with list entry, check unavailable states, optional/null properties, missing-ID and permission errors.                                                                                                                                                           |
 | `zones.list` / `getZones`             | `GET /api/manager/zones/zone`                                        | `homey.zone.readonly`   | CRUD `getAll`; check zone map, root/parent semantics and device-zone references.                                                                                                                                                                                                                  |
 | `setCapabilityValue` (reference only) | `PUT /api/manager/devices/device/:deviceId/capability/:capabilityId` | `homey.device.control`  | Requires both path parameters and body `value`; optional body `opts` and `transactionId`. Ack, accepted values and effects unverified.                                                                                                                                                            |
+
+### Authorized read-only observations
+
+| Operation      | Observed status and media type                                         | Shape in private sanitized capture                                                                                                                          |
+| -------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `devices.list` | `200 application/json`                                                 | Object keyed by device ID; every entry's ID matched its key.                                                                                                |
+| `devices.get`  | `200 application/json`                                                 | Single object with an ID found in the list. Retained field types matched the corresponding list entry.                                                      |
+| `zones.list`   | `403 application/json` before key change; `200 application/json` after | Successful response was keyed by zone ID; parent was null or a string. Error body was not persisted, and the key change does not prove minimum permissions. |
+
+`name` and `class` were strings on retained device fields, `note` was null or string, and `virtualClass` was null in this sample. `capabilities` was an array, and `capabilitiesObj` a separate map whose retained values included boolean, number, string and null. Retained `lastUpdated` was numeric or null; this differs from the SDK's date conversion and does not establish timestamp units or rule out strings elsewhere. Sanitization strips fields and replaces values, so this inventory is not a complete wire schema or a required-field survey across firmware.
+
+The internal device decoder validates a small projection: ID (required for identity and map normalization), optional name/class/capability IDs, and optional nullable note. It leaves capability metadata and other unreviewed fields out. The synthetic device-list fixture covers the same envelope without copying household data. The private captures remain ignored and are not required by CI.
 
 ## Generation and next evidence gate
 

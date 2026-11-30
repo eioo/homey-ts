@@ -18,6 +18,8 @@ try {
     "package/README.md",
     "package/dist/index.d.ts",
     "package/dist/index.js",
+    "package/dist/internal/decode-device.d.ts",
+    "package/dist/internal/decode-device.js",
     "package/package.json",
   ].sort();
   if (JSON.stringify(contents) !== JSON.stringify(expected)) {
@@ -33,7 +35,7 @@ try {
     join(temp, "verify.mjs"),
     `import * as sdk from 'homey-ts';
 if (Object.keys(sdk).length) throw new Error('Unexpected public API');
-try { await import('homey-ts/dist/index.js'); throw new Error('Unexpected deep import'); }
+try { await import('homey-ts/dist/internal/decode-device.js'); throw new Error('Unexpected deep import'); }
 catch (error) {
   if (error.code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED' && !(process.versions.bun && error.code === 'ERR_MODULE_NOT_FOUND')) throw error;
 }
