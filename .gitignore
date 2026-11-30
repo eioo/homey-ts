@@ -18,6 +18,7 @@ coverage/
 .upstream/
 *.local.json
 homey-capabilities.local.ts
+/docs/capabilities.local.md
 
 # Local planning notes
 /DESIGN.md

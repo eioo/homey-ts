@@ -43,6 +43,7 @@ try {
     "package/dist/types/device.js",
     "package/dist/types/zone.d.ts",
     "package/dist/types/zone.js",
+    "package/docs/capabilities.md",
     "package/dist/types/capability.d.ts",
     "package/dist/types/capability.js",
     "package/package.json",

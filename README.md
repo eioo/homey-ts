@@ -9,6 +9,7 @@
 <p align="center">
   <a href="https://eioo.github.io/homey-ts/">Project site</a> ·
   <a href="https://eioo.github.io/homey-ts/api/">API reference</a> ·
+  <a href="docs/capabilities.md">Capabilities</a> ·
   <a href="https://github.com/eioo/homey-ts/actions/workflows/ci.yml">CI</a> ·
   <a href="#roadmap">Roadmap</a>
 </p>
@@ -125,6 +126,8 @@ try {
 Construction does not make a request. Network methods take optional `{ signal }` for cancellation and use the configured `timeoutMs` (10 seconds by default). On request failure, narrow `error instanceof HomeyError`, then check `error.details.kind` and, for HTTP or invalid-response errors, `error.details.status`. Error messages do not include credentials or response bodies.
 
 ## Full built-in capability typing
+
+See the [capability guide](docs/capabilities.md) for grouped default coverage and instructions to generate the full Markdown index.
 
 The SDK ships a [reviewed default set](https://eioo.github.io/homey-ts/api/interfaces/ReadableCapabilityMap.html). For the full [Homey catalog](https://apps-sdk-v3.developer.homey.app/tutorial-device-capabilities.html), generate a local TypeScript file from `homey-lib`'s capability JSON definitions. The generator was verified with all 184 IDs in `homey-lib` `2.54.0`. It only reads local files, and `homey-lib` is not a runtime dependency. Upstream definitions and generated output are not bundled; check upstream terms before redistributing them.
 

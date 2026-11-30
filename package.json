@@ -6,6 +6,7 @@
   "files": [
     "dist",
     "CHANGELOG.md",
+    "docs/capabilities.md",
     "scripts/generate-capabilities.ts",
     "site/logo.svg"
   ],
