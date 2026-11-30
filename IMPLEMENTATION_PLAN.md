@@ -169,4 +169,4 @@ Phase 4 may follow the first release rather than block it.
 
 ## Immediate next action
 
-The private read-only client has offline coverage and a verified local tarball. Before adding a new read operation, review its evidence and obtain approval for any live request. Publication, write work, and catalog generation remain separate decisions.
+The private read-only client has offline coverage and a verified local tarball. Minimum API-key grants remain unverified because successful live checks used a key with broad access. This limitation does not block local read-only use. Before adding a new read operation, review its evidence and obtain approval for any live request. Publication, write work, and catalog generation remain separate decisions.
