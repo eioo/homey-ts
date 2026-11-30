@@ -4,7 +4,7 @@
 
 An unofficial, local-first TypeScript SDK for the Homey Web API. Built with Bun, Oxlint and Oxfmt; designed for standard JavaScript runtimes.
 
-> Status: private pre-release. Device list and get are implemented. Capability values and writes are not exposed yet. Nothing has been published.
+> Status: private pre-release. Device list, get, and capability reads are implemented. Writes are not exposed. Nothing has been published.
 
 ## Goals
 
@@ -19,7 +19,7 @@ An unofficial, local-first TypeScript SDK for the Homey Web API. Built with Bun,
 The package is not on npm. Build locally with `bun run build`; use the ESM entry point from source in this workspace or a locally packed copy in another project.
 
 ```ts
-import { Homey } from "homey-ts";
+import { getCapabilityValue, Homey } from "homey-ts";
 
 const { HOMEY_ADDRESS: address, HOMEY_API_KEY: token } = process.env;
 if (!address || !token) throw new Error("Set HOMEY_ADDRESS and HOMEY_API_KEY.");
@@ -30,10 +30,13 @@ const lights = devices.filter((device) => device.class === "light");
 console.table(lights.map(({ id, name }) => ({ id, name })));
 
 const light = await homey.devices.get("your-device-id");
-console.log(light.capabilities); // Capability IDs, not current values.
+const on = getCapabilityValue(light, "onoff"); // boolean | null | undefined
+const brightness = getCapabilityValue(light, "dim"); // number | null | undefined
 ```
 
 Construction does not make a request. Each method takes optional `{ signal }` for cancellation and uses the configured `timeoutMs` (10 seconds by default). On request failure, narrow `error instanceof HomeyError`, then check `error.details.kind` and, for HTTP or invalid-response errors, `error.details.status`. Error messages do not include credentials or response bodies.
+
+`getCapabilityValue` reads the last value reported in the device response, without another request. It preserves explicit `null`; `undefined` means missing or unrecognized for the known ID. Use `device.capabilityStates?.get(id)` for flags and raw values. Custom capability values remain `unknown` until you narrow them.
 
 Create a local API key in the [Homey Web App](https://my.homey.app/) using the smallest required permissions. Local API keys do not require an OAuth callback URL. See [Homey's API key guide](https://support.homey.app/hc/en-us/articles/8178797067292-Create-and-use-API-Keys-on-Homey-Pro). The initial target is a Homey Pro with local API-key support; compatibility beyond tested hardware is not claimed.
 

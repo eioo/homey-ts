@@ -1,6 +1,6 @@
 # Implementation plan: homey-ts
 
-Status: bootstrap and first read-only device client completed. Device list/get and zone list observations are in the evidence ledger. Capability metadata and writes remain pending.
+Status: bootstrap, read-only device client and capability reads implemented. Device list/get and zone list observations are in the evidence ledger. Writes remain pending.
 
 ## Phase 0 — Bootstrap
 
@@ -115,8 +115,8 @@ Exit gate: all transport tests pass and error paths do not leak the token.
 ## Phase 3 — Devices and capabilities
 
 - [x] Implement `homey.devices.list()` and `.get(id)` using the reviewed device projection; normalize the device map and preserve missing fields versus nullable notes.
-- [ ] Decode capability metadata and values once their wire contracts are reviewed.
-- [ ] Define separate readable and writable capability maps; start with verified Hue capability IDs and values.
+- [x] Decode capability state maps and expose reviewed typed reads for standard IDs; leave custom values `unknown`.
+- [ ] Define a separate writable capability map once writes are in scope.
 - [ ] Implement `setCapability` with correlated types, runtime range/enum checks, and explicit `setCustomCapability` escape hatch.
 - [ ] Test list/get decoding, missing/extra fields, custom capabilities, invalid values and compile-time mismatches.
 - [ ] Perform an opt-in write test only on the designated non-critical Hue light: read current state, agree on one safe change, send one write, read back with bounded polling if needed, restore approved prior state in cleanup, and verify restoration. Stop if state changed externally, restore is unsafe, or preconditions fail. Report any restoration failure to the operator. Do not assume cleanup can always undo physical side effects.
@@ -158,4 +158,4 @@ Phase 4 may follow the first release rather than block it.
 
 ## Immediate next action
 
-Review capability metadata and value semantics before adding them to the read-only device projection. No real device changes during testing; only the privately designated test light could be considered for a future strictly necessary write test, with separate approval.
+Implement read-only zone listing from the observed response. No real device changes during testing; only the privately designated test light could be considered for a future strictly necessary write test, with separate approval.

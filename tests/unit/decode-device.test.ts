@@ -1,18 +1,49 @@
 import { expect, test } from "bun:test";
 import { decodeDevice, decodeDeviceList } from "../../src/internal/decode-device.js";
+import { getCapabilityValue } from "../../src/index.js";
 
-test("projects a synthetic device map without exposing unreviewed metadata", async () => {
+test("projects a synthetic device map with capability states", async () => {
   const fixture = new URL("../../fixtures/devices/synthetic-list.json", import.meta.url);
   const wire: unknown = await Bun.file(fixture).json();
-  expect(decodeDeviceList(wire)).toEqual([
-    {
-      id: "fake-device-123",
-      name: "Example lamp",
-      class: "light",
-      note: null,
-      capabilities: ["onoff", "dim", "light_mode", "vendor.custom#fake-device-123"],
+  const [device] = decodeDeviceList(wire);
+  if (!device) throw new Error("Missing fixture device");
+  expect(device).toMatchObject({
+    id: "fake-device-123",
+    name: "Example lamp",
+    class: "light",
+    note: null,
+    capabilities: ["onoff", "dim", "light_mode", "vendor.custom#fake-device-123"],
+  });
+  expect(getCapabilityValue(device, "onoff")).toBe(true);
+  expect(getCapabilityValue(device, "dim")).toBeNull();
+  expect(getCapabilityValue(device, "light_mode")).toBe("color");
+  expect(device.capabilityStates?.get("onoff")).toEqual({ value: true, setable: true });
+  expect(device.capabilityStates?.get("vendor.custom#fake-device-123")?.value).toBeObject();
+});
+
+test("preserves raw unknowns and missing values without claiming known types", () => {
+  const device = decodeDevice({
+    id: "demo",
+    capabilitiesObj: {
+      onoff: {},
+      dim: { value: "new format" },
+      light_mode: { value: "future-mode" },
+      ["__proto__"]: { value: false },
     },
-  ]);
+  });
+  expect(device.capabilityStates?.get("onoff")).toEqual({});
+  expect(device.capabilityStates?.get("dim")?.value).toBe("new format");
+  expect(getCapabilityValue(device, "dim")).toBeUndefined();
+  expect(getCapabilityValue(device, "light_mode")).toBeUndefined();
+  expect(getCapabilityValue(device, "onoff")).toBeUndefined();
+  expect(device.capabilityStates?.get("__proto__")?.value).toBe(false);
+  expect(() => decodeDevice({ id: "demo", capabilitiesObj: { dim: { setable: "yes" } } })).toThrow(
+    "boolean capability flag",
+  );
+  expect(() => decodeDevice({ id: "demo", capabilitiesObj: [] })).toThrow("capability state map");
+  expect(() => decodeDevice({ id: "demo", capabilitiesObj: { dim: null } })).toThrow(
+    "capability state object",
+  );
 });
 
 test("preserves missing fields, explicit null notes and empty lists", () => {

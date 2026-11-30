@@ -1,6 +1,6 @@
 # Design: homey-ts
 
-Status: read-only device client implemented; capability values and writes proposed | Scope: local REST SDK first
+Status: read-only device client and capability reads implemented; writes proposed | Scope: local REST SDK first
 
 ## 1. Context and constraints
 
@@ -24,7 +24,7 @@ src/
   errors.ts
   managers/devices.ts
   types/device.ts
-  types/capability.ts      planned
+  types/capability.ts      read types; write types planned
   internal/decode-device.ts  boundary validation
   generated/              only after generator is justified
 scripts/

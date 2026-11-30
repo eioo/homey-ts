@@ -1,4 +1,5 @@
 import type { HomeyDevice } from "../types/device.js";
+import { decodeCapabilityStates } from "./decode-capabilities.js";
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -48,13 +49,15 @@ export function decodeDevice(value: unknown): HomeyDevice {
     }
   }
 
-  // Leave unreviewed wire fields, including capabilitiesObj, out of the projection.
   return {
     id,
     ...(name === undefined ? {} : { name }),
     ...(deviceClass === undefined ? {} : { class: deviceClass }),
     ...(note === undefined ? {} : { note }),
     ...(capabilities === undefined ? {} : { capabilities }),
+    ...(Object.hasOwn(value, "capabilitiesObj")
+      ? { capabilityStates: decodeCapabilityStates(value.capabilitiesObj) }
+      : {}),
   };
 }
 

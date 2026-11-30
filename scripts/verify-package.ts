@@ -16,6 +16,8 @@ try {
   const contents = run(["tar", "-tzf", archive]).split("\n").sort();
   const expected = [
     "package/README.md",
+    "package/dist/capabilities.d.ts",
+    "package/dist/capabilities.js",
     "package/dist/client.d.ts",
     "package/dist/client.js",
     "package/dist/index.d.ts",
@@ -26,10 +28,14 @@ try {
     "package/dist/transport.js",
     "package/dist/internal/decode-device.d.ts",
     "package/dist/internal/decode-device.js",
+    "package/dist/internal/decode-capabilities.d.ts",
+    "package/dist/internal/decode-capabilities.js",
     "package/dist/managers/devices.d.ts",
     "package/dist/managers/devices.js",
     "package/dist/types/device.d.ts",
     "package/dist/types/device.js",
+    "package/dist/types/capability.d.ts",
+    "package/dist/types/capability.js",
     "package/package.json",
   ].sort();
   if (JSON.stringify(contents) !== JSON.stringify(expected)) {
