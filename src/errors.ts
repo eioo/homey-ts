@@ -1,4 +1,8 @@
-export type HomeyOperation = "devices.list" | "devices.get" | "zones.list";
+export type HomeyOperation =
+  | "devices.list"
+  | "devices.get"
+  | "devices.setCapability"
+  | "zones.list";
 
 export type HomeyErrorDetails =
   | { readonly kind: "http" | "invalid-response"; readonly status: number }

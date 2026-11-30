@@ -1,3 +1,5 @@
+import type { RequestOptions } from "../transport.js";
+
 /** Reviewed standard capability values. Does not imply device support or writability. */
 export interface ReadableCapabilityMap {
   alarm_battery: boolean;
@@ -23,6 +25,21 @@ export interface ReadableCapabilityMap {
   thermostat_mode: "auto" | "heat" | "cool" | "off";
   windowcoverings_state: "up" | "idle" | "down";
 }
+
+/** Reviewed light capability writes. Actual device support is checked separately. */
+export type WritableLightCapabilityMap = Pick<
+  ReadableCapabilityMap,
+  "onoff" | "dim" | "light_hue" | "light_saturation" | "light_temperature" | "light_mode"
+>;
+
+/** Correlated capability ID and value for a light write. */
+export type WritableLightValue = {
+  [K in keyof WritableLightCapabilityMap]: [
+    id: K,
+    value: WritableLightCapabilityMap[K],
+    options?: RequestOptions,
+  ];
+}[keyof WritableLightCapabilityMap];
 
 /** A reviewed base ID or its dotted form. Runtime lookup also checks the suffix. */
 export type ReadableCapabilityId<

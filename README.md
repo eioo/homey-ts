@@ -1,6 +1,6 @@
 # homey-ts
 
-Unofficial, read-only TypeScript SDK for the local Homey Web API. List or get devices, inspect their reported capabilities, and list zones. ESM only, with native `fetch` and no runtime dependencies. No writes, cloud authentication, or realtime subscriptions.
+Unofficial TypeScript SDK for the local Homey Web API. List devices and zones, read capability values, and control supported lights. ESM only, with native `fetch` and no runtime dependencies. No cloud authentication or realtime subscriptions.
 
 ## Installation
 
@@ -14,38 +14,32 @@ bun pm pack
 
 From a Bun app, run `bun add /path/to/homey-ts-0.1.0.tgz`.
 
-## Read-only client
+## Quick start
 
 ```ts
-import {
-  getCapabilityIds,
-  getCapabilityValue,
-  hasCapability,
-  Homey,
-  isReadableCapabilityId,
-} from "homey-ts";
+import { Homey } from "homey-ts";
 
 const { HOMEY_ADDRESS: address, HOMEY_API_KEY: token } = process.env;
 if (!address || !token) throw new Error("Set HOMEY_ADDRESS and HOMEY_API_KEY.");
 const homey = new Homey({ address, token });
 
-const devices = await homey.devices.list();
-const lights = devices.filter((device) => device.class === "light");
-console.table(lights.map(({ id, name }) => ({ id, name })));
-
+const lights = await homey.devices.list({ class: "light" });
 const light = await homey.devices.get("your-device-id");
-const on = getCapabilityValue(light, "onoff"); // boolean | null | undefined
-const supportsDimming = hasCapability(light, "dim");
-const brightness = getCapabilityValue(light, "dim"); // number | null | undefined
-const typedIds = getCapabilityIds(light).filter(isReadableCapabilityId);
+const brightness = await light.get("dim"); // number | null
 
-const zones = await homey.zones.list(); // Each zone may have a parent ID or explicit null.
-const room = zones.find((zone) => zone.id === light.zone);
+// This changes the physical light. Uncomment only if intended and your key permits control.
+// if (light.has("onoff")) await light.set("onoff", true);
+// if (light.has("dim")) await light.set("dim", 0.75);
+// if (light.has("light_hue")) await light.set("light_hue", 0.5);
 ```
+
+`devices.list()` lists all devices. The optional class filter runs locally after one GET. Devices from either method have the same methods. `light.get(id)` fetches a fresh device snapshot and returns `null` for missing, null, or unrecognized values. Use `light.has(id)` to check the original snapshot without a request.
+
+`light.set(id, value)` supports `onoff`, `dim`, `light_hue`, `light_saturation`, `light_temperature`, and `light_mode`. Numeric values must be between 0 and 1. Homey still decides whether to accept the write. The SDK sends one PUT, does not retry, and does not update the original snapshot. Write behavior is tested with mocked fetch only. Use `homey.zones.list()` to look up rooms.
 
 `device.zone` is the reported zone ID; it may be omitted or not match the zone list. `device.available` is the reported availability for that snapshot: `false` is distinct from an omitted value. Neither field triggers another request.
 
-Construction does not make a request. Each method takes optional `{ signal }` for cancellation and uses the configured `timeoutMs` (10 seconds by default). On request failure, narrow `error instanceof HomeyError`, then check `error.details.kind` and, for HTTP or invalid-response errors, `error.details.status`. Error messages do not include credentials or response bodies.
+Construction does not make a request. Network methods take optional `{ signal }` for cancellation and use the configured `timeoutMs` (10 seconds by default). On request failure, narrow `error instanceof HomeyError`, then check `error.details.kind` and, for HTTP or invalid-response errors, `error.details.status`. Error messages do not include credentials or response bodies.
 
 `getCapabilityValue` reads the last value reported in the device response, without another request. It preserves explicit `null`; `undefined` means missing or unrecognized for the known ID. Use `device.capabilityStates?.get(id)` for flags and raw values. Custom capability values remain `unknown` until you narrow them.
 
@@ -57,7 +51,7 @@ To read capabilities discovered at runtime, narrow the ID with `isReadableCapabi
 
 Create a local API key in the [Homey Web App](https://my.homey.app/) using the smallest required permissions. Local API keys do not require an OAuth callback URL. See [Homey's API key guide](https://support.homey.app/hc/en-us/articles/8178797067292-Create-and-use-API-Keys-on-Homey-Pro). The initial target is a Homey Pro with local API-key support; compatibility beyond tested hardware is not claimed.
 
-The local API spec declares `homey.device.readonly` for device reads and `homey.zone.readonly` for zone listing. Successful live checks used a key with access to all endpoints. Minimal API-key permissions remain unverified for both device and zone reads.
+The local API spec declares `homey.device.readonly` for device reads, `homey.zone.readonly` for zone listing, and `homey.device.control` for capability writes. Minimum key permissions remain unverified on hardware.
 
 Keep keys on a trusted backend, never in a public browser bundle. For a single-light dashboard, expose only the allowed device and operations through your own backend. Plain HTTP on a LAN is not encrypted; use a trusted network or verified HTTPS when available.
 
@@ -75,7 +69,7 @@ bun run docs
 
 Open `out/api-docs/index.html` after running `bun run docs`. TypeDoc builds the public API reference from `src/index.ts` and its TSDoc comments. CI generates it on pushes and pull requests and attaches it as the `api-docs` artifact; there is no public site deployment. TypeDoc is development-only, and TypeScript is pinned to 6.0.3 for compatibility with it.
 
-Oxlint and Oxfmt enforce lint and formatting; `tsc` checks types and emits ESM and declarations. `dev` watches type checks; `test:watch` watches offline tests. `check` runs format verification, lint, typecheck and `bun test`. CI tests the packed ESM in Bun 1.4.3 and type-checks the read-only example against the packed declarations.
+Oxlint and Oxfmt enforce lint and formatting; `tsc` checks types and emits ESM and declarations. `dev` watches type checks; `test:watch` watches offline tests. `check` runs format verification, lint, typecheck and `bun test`. CI tests the packed ESM in Bun 1.4.3 and type-checks the quick start against the packed declarations.
 
 ## API discovery
 

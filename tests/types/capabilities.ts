@@ -1,6 +1,20 @@
 import { getCapabilityValue, isReadableCapabilityId } from "../../src/index.js";
 import type { HomeyDevice, ReadableCapabilityId, ReadableCapabilityMap } from "../../src/index.js";
 
+export async function testHandle(light: HomeyDevice, id: "dim" | "onoff") {
+  const brightness: number | null = await light.get("dim");
+  const on: boolean | null = await light.get("onoff");
+  await light.set("dim", 0.75);
+  await light.set("onoff", true);
+  // @ts-expect-error Capability-specific value types are enforced.
+  await light.set("dim", true);
+  // @ts-expect-error A value must be correlated with the selected ID.
+  await light.set(id, true);
+  // @ts-expect-error Sensors are not writable through this interface.
+  await light.set("measure_temperature", 21);
+  return { brightness, on };
+}
+
 export function testTypes(device: HomeyDevice) {
   const on: boolean | null | undefined = getCapabilityValue(device, "onoff");
   const dim: number | null | undefined = getCapabilityValue(device, "dim");

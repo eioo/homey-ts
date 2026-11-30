@@ -58,9 +58,9 @@ try {
   const packed = join(modules, "homey-ts");
   renameSync(join(temp, "package"), packed);
   const readme = readFileSync(join(packed, "README.md"), "utf8");
-  const readOnlySection = readme.split("## Read-only client\n")[1]?.split("\n## ")[0];
-  const example = readOnlySection?.match(/```ts\n([\s\S]*?)\n```/)?.[1];
-  if (!example) throw new Error("Read-only TypeScript example missing from packaged README.");
+  const quickStart = readme.split("## Quick start\n")[1]?.split("\n## ")[0];
+  const example = quickStart?.match(/```ts\n([\s\S]*?)\n```/)?.[1];
+  if (!example) throw new Error("Quick start example missing from packaged README.");
   writeFileSync(
     join(temp, "readme.mts"),
     `declare const process: { env: Record<string, string | undefined> };\n${example}\n`,
@@ -97,8 +97,11 @@ const zones: readonly HomeyZone[] = await homey.zones.list();
 zones.push({ id: 'bad' });
 // @ts-expect-error Devices are read-only.
 devices.push({ id: 'bad' });
-// @ts-expect-error The SDK does not expose device writes yet.
-await homey.devices.setCapability('demo', 'onoff', true);
+const light = await homey.devices.get('demo');
+const brightness: number | null = await light.get('dim');
+await light.set('dim', 0.75);
+// @ts-expect-error Dim requires a number.
+await light.set('dim', true);
 `,
   );
   run(["bun", "verify.mjs"], temp);

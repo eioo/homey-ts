@@ -1,4 +1,4 @@
-import type { HomeyDevice } from "../types/device.js";
+import type { HomeyDeviceSnapshot } from "../types/device.js";
 import { decodeCapabilityStates } from "./decode-capabilities.js";
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -16,7 +16,7 @@ function decodeOptionalText(
   return value;
 }
 
-export function decodeDevice(value: unknown): HomeyDevice {
+export function decodeDevice(value: unknown): HomeyDeviceSnapshot {
   if (!isObject(value)) throw new Error("Invalid device response: expected an object.");
   const id = value.id;
   if (!Object.hasOwn(value, "id") || typeof id !== "string" || !id.trim()) {
@@ -72,7 +72,7 @@ export function decodeDevice(value: unknown): HomeyDevice {
   };
 }
 
-export function decodeDeviceList(value: unknown): readonly HomeyDevice[] {
+export function decodeDeviceList(value: unknown): readonly HomeyDeviceSnapshot[] {
   if (!isObject(value))
     throw new Error("Invalid device list response: expected an ID-keyed object.");
   return Object.entries(value).map(([key, wire]) => {

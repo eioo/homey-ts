@@ -59,8 +59,8 @@ test("client lists and fetches a device through the public API", async () => {
     },
   });
   expect(requests).toEqual([]);
-  expect(await homey.devices.list()).toEqual([device]);
-  expect(await homey.devices.get(id)).toEqual(device);
+  expect(await homey.devices.list()).toMatchObject([device]);
+  expect(await homey.devices.get(id)).toMatchObject(device);
   expect(requests).toEqual([
     "/api/manager/devices/device",
     "/api/manager/devices/device/fixture-id",
@@ -117,4 +117,74 @@ test("reads reported presence and typed or raw values from one device snapshot",
   expect(hasCapability(device, "light_hue")).toBe(false);
   expect(device.capabilityStates?.get("vendor.reading#demo")?.value).toEqual({ sample: 4 });
   expect(requests).toEqual(["/api/manager/devices/device/demo-dimmer"]);
+});
+
+test("filters locally and reads fresh state from a listed device", async () => {
+  const id = "test/light";
+  const light = {
+    id,
+    class: "light",
+    capabilities: ["dim"],
+    capabilitiesObj: { dim: { value: 0.2 } },
+  };
+  const requests: string[] = [];
+  const homey = new Homey({
+    ...config,
+    async fetch(url) {
+      requests.push(url.pathname);
+      if (requests.length === 1)
+        return Response.json({ [id]: light, plug: { id: "plug", class: "socket" } });
+      return Response.json({
+        ...light,
+        capabilitiesObj: { dim: { value: requests.length === 2 ? 0.75 : "unexpected" } },
+      });
+    },
+  });
+  const lights = await homey.devices.list({ class: "light" });
+  expect(lights.map((device) => device.id)).toEqual([id]);
+  const [device] = lights;
+  if (!device) throw new Error("Expected light");
+  expect(device.has("dim")).toBe(true);
+  expect(requests).toEqual(["/api/manager/devices/device"]);
+  expect(await device.get("dim")).toBe(0.75);
+  expect(await device.get("dim")).toBeNull();
+  expect(device.capabilityStates?.get("dim")?.value).toBe(0.2);
+  expect(requests.slice(1)).toEqual(Array(2).fill("/api/manager/devices/device/test%2Flight"));
+});
+
+test("writes one validated capability per call and surfaces HTTP failures", async () => {
+  let writes = 0;
+  const homey = new Homey({
+    ...config,
+    async fetch(url, init) {
+      if (init.method === "GET")
+        return Response.json({
+          id: "demo",
+          capabilities: ["dim", "onoff", "light_mode"],
+          capabilitiesObj: { onoff: { setable: false }, dim: { value: 0.1 } },
+        });
+      writes++;
+      expect(init.method).toBe("PUT");
+      expect(init.redirect).toBe("manual");
+      expect(new Headers(init.headers).get("content-type")).toBe("application/json");
+      expect(url.pathname).toBe("/api/manager/devices/device/demo/capability/dim");
+      expect(init.body).toBe('{"value":0.75}');
+      return writes === 1
+        ? new Response(null, { status: 204 })
+        : new Response("private", { status: 403 });
+    },
+  });
+  const light = await homey.devices.get("demo");
+  for (const value of [-1, 1.01, Infinity, NaN])
+    await expect(light.set("dim", value)).rejects.toBeInstanceOf(TypeError);
+  await expect(light.set("onoff", true)).rejects.toThrow("not writable");
+  await expect(light.set("light_hue", 0.5)).rejects.toThrow("does not report");
+  expect(writes).toBe(0);
+  expect(await light.set("dim", 0.75)).toBeUndefined();
+  expect(light.capabilityStates?.get("dim")?.value).toBe(0.1);
+  await expect(light.set("dim", 0.75)).rejects.toMatchObject({
+    operation: "devices.setCapability",
+    details: { kind: "http", status: 403 },
+  });
+  expect(writes).toBe(2);
 });

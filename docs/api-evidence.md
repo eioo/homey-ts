@@ -67,6 +67,8 @@ All rows cite V3 Local `3.21.3`; methods, paths and scopes were verified against
 | `zones.list` / `getZones`             | `GET /api/manager/zones/zone`                                        | `homey.zone.readonly`   | CRUD `getAll`; check zone map, root/parent semantics and device-zone references.                                                                                                                                                                                                                  |
 | `setCapabilityValue` (reference only) | `PUT /api/manager/devices/device/:deviceId/capability/:capabilityId` | `homey.device.control`  | Requires both path parameters and body `value`; optional body `opts` and `transactionId`. Ack, accepted values and effects unverified.                                                                                                                                                            |
 
+The light write interface uses the pinned V3 Local route above and sends only `{ value }`. The SDK treats a 2xx status as acknowledgement, discards the body, and does not infer that the light reached the requested state. Integration tests cover a synthetic 204 and 403; no write was sent to hardware and the real acknowledgement format remains unverified. Discovery tooling still allows GETs only.
+
 ### Authorized read-only observations
 
 | Operation      | Observed status and media type                                         | Shape in private sanitized capture                                                                                                                          |
