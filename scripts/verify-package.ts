@@ -101,7 +101,7 @@ devices.push({ id: 'bad' });
 await homey.devices.setCapability('demo', 'onoff', true);
 `,
   );
-  for (const runtime of ["node", "bun"]) run([runtime, "verify.mjs"], temp);
+  run(["bun", "verify.mjs"], temp);
   run(
     [
       join(process.cwd(), "node_modules/.bin/tsc"),
@@ -114,9 +114,7 @@ await homey.devices.setCapability('demo', 'onoff', true);
     ],
     temp,
   );
-  console.log(
-    "Packed ESM, export encapsulation, declarations and README example verified offline.",
-  );
+  console.log("Packed ESM, export encapsulation, declarations and README example verified in Bun.");
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }

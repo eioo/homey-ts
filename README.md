@@ -4,7 +4,7 @@ Unofficial, read-only TypeScript SDK for the local Homey Web API. List or get de
 
 ## Installation
 
-Requires Node.js 22+ or Bun. Version `0.1.0` is not yet published to npm. To try a local build:
+Bun 1.4.3+ is the official toolchain. Version `0.1.0` is not yet published to npm. To build locally:
 
 ```sh
 bun install --frozen-lockfile
@@ -12,7 +12,7 @@ bun run build
 bun pm pack
 ```
 
-From your app, run `npm install /path/to/homey-ts-0.1.0.tgz` or `bun add /path/to/homey-ts-0.1.0.tgz`.
+From a Bun app, run `bun add /path/to/homey-ts-0.1.0.tgz`.
 
 ## Read-only client
 
@@ -75,7 +75,7 @@ bun run docs
 
 Open `out/api-docs/index.html` after running `bun run docs`. TypeDoc builds the public API reference from `src/index.ts` and its TSDoc comments. CI generates it on pushes and pull requests and attaches it as the `api-docs` artifact; there is no public site deployment. TypeDoc is development-only, and TypeScript is pinned to 6.0.3 for compatibility with it.
 
-Bun is the development runtime, not a consumer requirement. Oxlint and Oxfmt enforce lint and formatting; `tsc` checks types and emits ESM and declarations. `dev` watches type checks; `test:watch` watches offline tests. `check` runs format verification, lint, typecheck and offline tests. The CI workflow tests the packed ESM in Bun 1.4.3 and Node 22 and type-checks the read-only example against the packed declarations.
+Oxlint and Oxfmt enforce lint and formatting; `tsc` checks types and emits ESM and declarations. `dev` watches type checks; `test:watch` watches offline tests. `check` runs format verification, lint, typecheck and `bun test`. CI tests the packed ESM in Bun 1.4.3 and type-checks the read-only example against the packed declarations.
 
 ## API discovery
 
