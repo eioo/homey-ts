@@ -55,15 +55,17 @@ try {
   renameSync(join(temp, "package"), join(modules, "homey-ts"));
   writeFileSync(
     join(temp, "verify.mjs"),
-    `import { Homey, HomeyError } from 'homey-ts';
+    `import { hasCapability, Homey, HomeyError } from 'homey-ts';
 let calls = 0;
 const homey = new Homey({ address: 'https://example.invalid', token: 'fake', fetch: async (url) => {
   calls++;
   if (url.pathname === '/api/manager/zones/zone') return Response.json({ zone: { id: 'zone', parent: null } });
-  return Response.json({ demo: { id: 'demo' } });
+  return Response.json({ demo: { id: 'demo', capabilities: ['onoff'] } });
 } });
 if (calls !== 0) throw new Error('Unexpected request in constructor');
-if ((await homey.devices.list())[0]?.id !== 'demo' || calls !== 1) throw new Error('Unexpected device result');
+const [device] = await homey.devices.list();
+if (device?.id !== 'demo' || calls !== 1) throw new Error('Unexpected device result');
+if (!hasCapability(device, 'onoff') || hasCapability(device, 'dim')) throw new Error('Unexpected capabilities');
 if ((await homey.zones.list())[0]?.parent !== null || calls !== 2) throw new Error('Unexpected zone result');
 if (!(new HomeyError('devices.list', { kind: 'network' }, 'test') instanceof Error)) throw new Error('Missing HomeyError');
 try { await import('homey-ts/dist/internal/decode-device.js'); throw new Error('Unexpected deep import'); }

@@ -1,6 +1,33 @@
 import { expect, test } from "bun:test";
-import { getCapabilityValue } from "../../src/index.js";
+import { getCapabilityValue, hasCapability } from "../../src/index.js";
 import { decodeDevice } from "../../src/internal/decode-device.js";
+
+test("checks each light's reported capabilities independently of state values", () => {
+  const switchOnly = decodeDevice({ id: "switch", class: "light", capabilities: ["onoff"] });
+  const dimmable = decodeDevice({
+    id: "dimmer",
+    class: "light",
+    capabilities: ["onoff", "dim"],
+    capabilitiesObj: { dim: { value: null, setable: false } },
+  });
+  expect(hasCapability(switchOnly, "onoff")).toBe(true);
+  expect(hasCapability(switchOnly, "dim")).toBe(false);
+  expect(hasCapability(dimmable, "dim")).toBe(true);
+  expect(hasCapability(dimmable, "light_hue")).toBe(false);
+  expect(getCapabilityValue(dimmable, "dim")).toBeNull();
+});
+
+test("checks exact keys and falls back to states only when the list is omitted", () => {
+  const capabilitiesObj = { "dim.secondary": {}, "vendor.custom#demo": {} };
+  const device = decodeDevice({ id: "demo", capabilitiesObj });
+  expect(hasCapability(device, "dim.secondary")).toBe(true);
+  expect(hasCapability(device, "vendor.custom#demo")).toBe(true);
+  expect(hasCapability(device, "dim")).toBe(false);
+  expect(
+    hasCapability(decodeDevice({ id: "demo", capabilities: [], capabilitiesObj }), "dim.secondary"),
+  ).toBe(false);
+  expect(hasCapability(decodeDevice({ id: "demo" }), "dim")).toBe(false);
+});
 
 test("reads standard alarms, battery, thermostat and energy values", () => {
   const device = decodeDevice({

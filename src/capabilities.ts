@@ -31,6 +31,15 @@ function isBaseCapabilityId(id: string): id is BaseCapabilityId {
 }
 
 /**
+ * Check whether this device response reports the exact capability ID, including custom IDs.
+ * The capability list takes precedence; state keys are used only if the list was omitted.
+ * A false result means the response provides no evidence of support. No request is made.
+ */
+export function hasCapability(device: HomeyDevice, id: string): boolean {
+  return device.capabilities?.includes(id) ?? device.capabilityStates?.has(id) ?? false;
+}
+
+/**
  * Read a standard capability or a dotted sub-capability by its exact reported ID.
  * Null is explicit wire null; undefined means missing or unrecognized.
  */

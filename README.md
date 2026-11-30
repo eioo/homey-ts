@@ -19,7 +19,7 @@ An unofficial, local-first TypeScript SDK for the Homey Web API. Built with Bun,
 The package is not on npm. Build locally with `bun run build`; use the ESM entry point from source in this workspace or a locally packed copy in another project.
 
 ```ts
-import { getCapabilityValue, Homey } from "homey-ts";
+import { getCapabilityValue, hasCapability, Homey } from "homey-ts";
 
 const { HOMEY_ADDRESS: address, HOMEY_API_KEY: token } = process.env;
 if (!address || !token) throw new Error("Set HOMEY_ADDRESS and HOMEY_API_KEY.");
@@ -31,6 +31,7 @@ console.table(lights.map(({ id, name }) => ({ id, name })));
 
 const light = await homey.devices.get("your-device-id");
 const on = getCapabilityValue(light, "onoff"); // boolean | null | undefined
+const supportsDimming = hasCapability(light, "dim");
 const brightness = getCapabilityValue(light, "dim"); // number | null | undefined
 
 const zones = await homey.zones.list(); // Each zone may have a parent ID or explicit null.
@@ -40,7 +41,9 @@ Construction does not make a request. Each method takes optional `{ signal }` fo
 
 `getCapabilityValue` reads the last value reported in the device response, without another request. It preserves explicit `null`; `undefined` means missing or unrecognized for the known ID. Use `device.capabilityStates?.get(id)` for flags and raw values. Custom capability values remain `unknown` until you narrow them.
 
-The helper covers lighting, selected alarms, battery, temperature, and power/energy readings. It also accepts standard dotted IDs such as `measure_temperature.inside` and `meter_power.exported`. It looks up the full ID and never falls back to the unsuffixed capability. Check `device.capabilities` for what a particular device reports instead of assuming support from its model.
+`getCapabilityValue` covers lighting, selected alarms, battery, temperature, and power/energy readings. It accepts standard dotted IDs such as `measure_temperature.inside` and `meter_power.exported`, looking up the exact ID without falling back to the base.
+
+Use `hasCapability` to decide which features to show for a specific device. It checks the reported list, or state keys if the list is missing, and accepts exact custom IDs too. A `false` result means the response did not report support; `true` does not guarantee a current value or permission to write. Neither helper makes a request.
 
 Create a local API key in the [Homey Web App](https://my.homey.app/) using the smallest required permissions. Local API keys do not require an OAuth callback URL. See [Homey's API key guide](https://support.homey.app/hc/en-us/articles/8178797067292-Create-and-use-API-Keys-on-Homey-Pro). The initial target is a Homey Pro with local API-key support; compatibility beyond tested hardware is not claimed.
 

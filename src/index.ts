@@ -6,5 +6,5 @@ export type { ZonesManager } from "./managers/zones.js";
 export type { HomeyFetch, HomeyOptions, RequestOptions } from "./transport.js";
 export type { HomeyDevice } from "./types/device.js";
 export type { HomeyZone } from "./types/zone.js";
-export { getCapabilityValue } from "./capabilities.js";
+export { getCapabilityValue, hasCapability } from "./capabilities.js";
 export type { HomeyCapabilityState, ReadableCapabilityMap } from "./types/capability.js";

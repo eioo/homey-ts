@@ -117,6 +117,7 @@ Exit gate: all transport tests pass and error paths do not leak the token.
 - [x] Implement `homey.devices.list()` and `.get(id)` using the reviewed device projection; normalize the device map and preserve missing fields versus nullable notes.
 - [x] Decode capability state maps and expose reviewed typed reads for standard IDs; leave custom values `unknown`.
 - [x] Expand standard reads and support exact dotted sub-capability keys without model-specific assumptions.
+- [x] Expose a local capability presence check; test on/off-only and dimmable lights independently.
 - [ ] Define a separate writable capability map once writes are in scope.
 - [ ] Implement `setCapability` with correlated types, runtime range/enum checks, and explicit `setCustomCapability` escape hatch.
 - [ ] Test list/get decoding, missing/extra fields, custom capabilities, invalid values and compile-time mismatches.
