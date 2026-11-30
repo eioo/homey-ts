@@ -41,7 +41,7 @@ Construction does not make a request. Each method takes optional `{ signal }` fo
 
 `getCapabilityValue` reads the last value reported in the device response, without another request. It preserves explicit `null`; `undefined` means missing or unrecognized for the known ID. Use `device.capabilityStates?.get(id)` for flags and raw values. Custom capability values remain `unknown` until you narrow them.
 
-`getCapabilityValue` covers lighting, selected alarms, battery, temperature, and power/energy readings. It accepts standard dotted IDs such as `measure_temperature.inside` and `meter_power.exported`, looking up the exact ID without falling back to the base.
+`getCapabilityValue` covers selected lighting, alarms, sensors, thermostat modes, window-covering states, and energy readings. It accepts standard dotted IDs such as `measure_temperature.inside` and `meter_power.exported`, looking up the exact ID without falling back to the base.
 
 Use `hasCapability` to decide which features to show for a specific device. It checks the reported list, or state keys if the list is missing, and accepts exact custom IDs too. A `false` result means the response did not report support; `true` does not guarantee a current value or permission to write. Neither helper makes a request.
 
@@ -67,7 +67,7 @@ bun run docs
 
 Open `out/api-docs/index.html` after running `bun run docs`. TypeDoc builds the public API reference from `src/index.ts` and its TSDoc comments. CI generates it on pushes and pull requests and attaches it as the `api-docs` artifact; there is no public site deployment. TypeDoc is development-only, and TypeScript is pinned to 6.0.3 for compatibility with it.
 
-Bun is the development runtime, not a consumer requirement. Oxlint and Oxfmt enforce lint and formatting; `tsc` checks types and emits ESM and declarations. `dev` watches type checks; `test:watch` watches offline tests. `check` runs format verification, lint, typecheck and offline tests. CI also packs the ESM scaffold and verifies it using Bun and Node.
+Bun is the development runtime, not a consumer requirement. Oxlint and Oxfmt enforce lint and formatting; `tsc` checks types and emits ESM and declarations. `dev` watches type checks; `test:watch` watches offline tests. `check` runs format verification, lint, typecheck and offline tests. The CI workflow tests the packed ESM in Bun 1.4.3 and Node 22 and type-checks the read-only example against the packed declarations.
 
 ## API discovery
 
@@ -92,8 +92,8 @@ See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the discovery workflow 
 
 ## Roadmap
 
-- v0.1: local REST transport, device discovery, capability reading and writing.
-- v0.2: additional managers, generated capability metadata and broader compatibility evidence.
+- First private milestone: local read-only REST client for devices, capabilities, and zones.
+- Later: capability writes and additional managers after separate evidence review. Catalog generation depends on confirmed redistribution terms.
 - Later: optional Socket.IO realtime support, OAuth and remote access.
 
 ## Upstream references

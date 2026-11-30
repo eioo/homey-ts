@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -52,7 +52,16 @@ try {
   const modules = join(temp, "node_modules");
   mkdirSync(modules);
   run(["tar", "-xzf", archive, "-C", temp]);
-  renameSync(join(temp, "package"), join(modules, "homey-ts"));
+  const packed = join(modules, "homey-ts");
+  renameSync(join(temp, "package"), packed);
+  const readme = readFileSync(join(packed, "README.md"), "utf8");
+  const readOnlySection = readme.split("## Read-only client\n")[1]?.split("\n## ")[0];
+  const example = readOnlySection?.match(/```ts\n([\s\S]*?)\n```/)?.[1];
+  if (!example) throw new Error("Read-only TypeScript example missing from packaged README.");
+  writeFileSync(
+    join(temp, "readme.mts"),
+    `declare const process: { env: Record<string, string | undefined> };\n${example}\n`,
+  );
   writeFileSync(
     join(temp, "verify.mjs"),
     `import { hasCapability, Homey, HomeyError, isReadableCapabilityId } from 'homey-ts';
@@ -98,10 +107,13 @@ await homey.devices.setCapability('demo', 'onoff', true);
       "--module",
       "NodeNext",
       "verify.mts",
+      "readme.mts",
     ],
     temp,
   );
-  console.log("Packed ESM, export encapsulation and declarations verified in a clean consumer.");
+  console.log(
+    "Packed ESM, export encapsulation, declarations and README example verified offline.",
+  );
 } finally {
   rmSync(temp, { recursive: true, force: true });
 }

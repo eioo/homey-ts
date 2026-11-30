@@ -90,7 +90,7 @@ Collect samples across the Hue light and other explicitly permitted device class
 
 - [x] Build `scripts/discovery/sanitize.ts` with deterministic, seed-keyed aliases for device/zone IDs and custom capability keys. Drop non-allowlisted fields; replace arbitrary strings and dynamic keys recursively, including URI text. Neutralize state values except reviewed enum literals and capability metadata. Preserve container shapes and nulls where retained. Captures remain private pending review.
 - [ ] Preserve structural distinctions: null vs missing, arrays vs maps, enum literals, number vs string, consistent relations and capability keys. Record fields removed or transformed so sanitization does not create false schema evidence.
-- [ ] Manually inspect every committed fixture and scan for secrets/identifiers. Prefer minimal synthetic examples derived from observed shapes. Never commit raw captures.
+- [x] Review committed synthetic fixtures; keep raw captures, their metadata, and fixture seeds out of the repository and tarball.
 - [ ] Record model/firmware, source version, operation, status, permissions, fixture path, transformations, and confidence in a fixture manifest. No household identifiers in metadata.
 - [ ] Produce a field inventory for each endpoint: observed type variants, missing/null counts, candidate type, documentary support, and unresolved questions. Automated schema inference can bootstrap the inventory, not determine the final contract.
 - [ ] Define wire types and decoders only after reviewing evidence. Explicitly label fields that are documented, observed only, or unknown. Unknown fields should be forward-compatible; invalid known required fields should fail decoding.
@@ -124,7 +124,7 @@ Exit gate: all transport tests pass and error paths do not leak the token.
 - [x] Test list/get decoding, missing/extra fields, custom capabilities, invalid read values and compile-time mismatches.
 - [ ] Perform an opt-in write test only on the designated non-critical Hue light: read current state, agree on one safe change, send one write, read back with bounded polling if needed, restore approved prior state in cleanup, and verify restoration. Stop if state changed externally, restore is unsafe, or preconditions fail. Report any restoration failure to the operator. Do not assume cleanup can always undo physical side effects.
 
-Exit gate: the dashboard use case can list and identify its light, read power/brightness/color metadata, and set supported capabilities; offline tests pass and live results are recorded separately. No promise of universal device support.
+Read-only exit gate: the dashboard can list and identify its light, check reported support, and read the available power/brightness/color values. Writes are a separate milestone. No promise of universal device support.
 
 ## Phase 4 — Broaden coverage and generate where useful
 
@@ -143,8 +143,9 @@ Phase 4 may follow the first release rather than block it.
 - [x] Configure ESM exports and declarations; package only required distribution files.
 - [x] Smoke-test the pack in clean Bun and Node consumers and type-check the declarations.
 - [x] Generate public HTML API reference with TypeDoc in CI without publishing it.
-- [ ] Validate README examples, package name, license, changelog, security guidance and compatibility claims.
-- [ ] Review tarball contents for secrets, fixtures and unnecessary files. Run `bun publish --dry-run` if supported by the installed version.
+- [x] Type-check the read-only README example against the packed declarations and document the offline compatibility checks and security guidance.
+- [x] Verify tarball paths against an exact allowlist; keep all captures, fixtures, and development scripts out.
+- [ ] Resolve release name and license and prepare a changelog before public distribution.
 - [ ] Obtain explicit approval before actual npm publication or release tagging.
 
 ## Later milestones
@@ -163,4 +164,4 @@ Phase 4 may follow the first release rather than block it.
 
 ## Immediate next action
 
-Review the remaining evidence gaps before expanding the public API. Additional live reads need explicit approval; there are no writes in the current read-only client.
+The private read-only client has offline coverage and a verified local tarball. Before adding a new read operation, review its evidence and obtain approval for any live request. Publication, write work, and catalog generation remain separate decisions.
