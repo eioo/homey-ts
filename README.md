@@ -19,7 +19,13 @@ An unofficial, local-first TypeScript SDK for the Homey Web API. Built with Bun,
 The package is not on npm. Build locally with `bun run build`; use the ESM entry point from source in this workspace or a locally packed copy in another project.
 
 ```ts
-import { getCapabilityValue, hasCapability, Homey } from "homey-ts";
+import {
+  getCapabilityIds,
+  getCapabilityValue,
+  hasCapability,
+  Homey,
+  isReadableCapabilityId,
+} from "homey-ts";
 
 const { HOMEY_ADDRESS: address, HOMEY_API_KEY: token } = process.env;
 if (!address || !token) throw new Error("Set HOMEY_ADDRESS and HOMEY_API_KEY.");
@@ -33,6 +39,7 @@ const light = await homey.devices.get("your-device-id");
 const on = getCapabilityValue(light, "onoff"); // boolean | null | undefined
 const supportsDimming = hasCapability(light, "dim");
 const brightness = getCapabilityValue(light, "dim"); // number | null | undefined
+const typedIds = getCapabilityIds(light).filter(isReadableCapabilityId);
 
 const zones = await homey.zones.list(); // Each zone may have a parent ID or explicit null.
 const room = zones.find((zone) => zone.id === light.zone);
@@ -46,7 +53,7 @@ Construction does not make a request. Each method takes optional `{ signal }` fo
 
 `getCapabilityValue` covers selected lighting, alarms, sensors, thermostat modes, window-covering states, and energy readings. It accepts standard dotted IDs such as `measure_temperature.inside` and `meter_power.exported`, looking up the exact ID without falling back to the base.
 
-Use `hasCapability` to decide which features to show for a specific device. It checks the reported list, or state keys if the list is missing, and accepts exact custom IDs too. A `false` result means the response did not report support; `true` does not guarantee a current value or permission to write. Neither helper makes a request.
+Use `getCapabilityIds` to enumerate reported features and `hasCapability` to check for one exact ID. Both use the reported list, or state keys if the list is missing, and include custom IDs. An empty list takes precedence over state keys. Presence does not guarantee a current value or permission to write. Neither helper makes a request.
 
 To read capabilities discovered at runtime, narrow the ID with `isReadableCapabilityId(id)` before calling `getCapabilityValue`. This guard only recognizes IDs that this SDK can validate; use `device.capabilityStates?.get(id)?.value` for other reported IDs. See [Homey's built-in capability reference](https://apps-sdk-v3.developer.homey.app/tutorial-device-capabilities.html) for the wider catalog.
 

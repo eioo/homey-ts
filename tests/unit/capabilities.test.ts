@@ -1,6 +1,24 @@
 import { expect, test } from "bun:test";
-import { getCapabilityValue, hasCapability, isReadableCapabilityId } from "../../src/index.js";
+import {
+  getCapabilityIds,
+  getCapabilityValue,
+  hasCapability,
+  isReadableCapabilityId,
+} from "../../src/index.js";
 import { decodeDevice } from "../../src/internal/decode-device.js";
+
+test("enumerates reported IDs with the same precedence as the presence check", () => {
+  const capabilitiesObj = { "measure_temperature.inside": {}, "vendor.id#demo": {} };
+  const wire = { id: "demo", capabilitiesObj };
+  const fallback = decodeDevice(wire);
+  expect(getCapabilityIds(fallback)).toEqual(["measure_temperature.inside", "vendor.id#demo"]);
+  expect(getCapabilityIds(fallback).every((id) => hasCapability(fallback, id))).toBe(true);
+  const listed = decodeDevice({ ...wire, capabilities: ["onoff", "dim"] });
+  expect(getCapabilityIds(listed)).toEqual(["onoff", "dim"]);
+  expect(getCapabilityIds(listed)).not.toBe(listed.capabilities);
+  expect(getCapabilityIds(decodeDevice({ ...wire, capabilities: [] }))).toEqual([]);
+  expect(getCapabilityIds(decodeDevice({ id: "demo" }))).toEqual([]);
+});
 
 test("narrows reported IDs without confusing readable IDs with device support", () => {
   const capabilities = [

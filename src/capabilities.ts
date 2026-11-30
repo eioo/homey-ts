@@ -49,6 +49,14 @@ export function isReadableCapabilityId(id: string): id is ReadableCapabilityId {
 }
 
 /**
+ * Enumerate exact IDs from this device response, including custom IDs.
+ * Use state keys only when the capability list was omitted. No request is made.
+ */
+export function getCapabilityIds(device: HomeyDevice): readonly string[] {
+  return [...(device.capabilities ?? device.capabilityStates?.keys() ?? [])];
+}
+
+/**
  * Check whether this device response reports the exact capability ID, including custom IDs.
  * The capability list takes precedence; state keys are used only if the list was omitted.
  * A false result means the response provides no evidence of support. No request is made.

@@ -119,6 +119,7 @@ Exit gate: all transport tests pass and error paths do not leak the token.
 - [x] Expand standard reads and support exact dotted sub-capability keys without model-specific assumptions.
 - [x] Expose a local capability presence check; test on/off-only and dimmable lights independently.
 - [x] Narrow discovered IDs against reviewed readers and cover additional sensor and mode values.
+- [x] Enumerate reported capability IDs with the same precedence as the presence check.
 - [ ] Define a separate writable capability map once writes are in scope.
 - [ ] Implement `setCapability` with correlated types, runtime range/enum checks, and explicit `setCustomCapability` escape hatch.
 - [x] Test list/get decoding, missing/extra fields, custom capabilities, invalid read values and compile-time mismatches.

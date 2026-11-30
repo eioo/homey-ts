@@ -117,7 +117,7 @@ Typed reads use reviewed standard IDs and validate reported values. Dotted sub-c
 
 `isReadableCapabilityId` narrows a discovered string for the typed reader. It shares ID recognition with `getCapabilityValue` and does not inspect any device.
 
-`hasCapability` checks the device's reported list or, if that list is absent, the capability state map. It does not infer support from the device class, the current value, or `setable`. This precedence is SDK policy, not an assertion that all firmware reports both fields consistently.
+`getCapabilityIds` and `hasCapability` use the device's reported list or, if that list is absent, the capability state map. They do not infer support from the device class, the current value, or `setable`. This precedence is SDK policy, not an assertion that all firmware reports both fields consistently.
 
 Use strict compiler settings including `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `useUnknownInCatchVariables`, and `verbatimModuleSyntax`. Prefer discriminated unions and small decoders over unchecked casts. A generic `request<T>()` alone is not validation. Zero runtime dependencies is a design target; reconsider if maintaining reliable decoders becomes costly.
 

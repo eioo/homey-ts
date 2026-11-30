@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import {
+  getCapabilityIds,
   getCapabilityValue,
   hasCapability,
   Homey,
@@ -108,8 +109,8 @@ test("reads reported presence and typed or raw values from one device snapshot",
   const device = await homey.devices.get("demo-dimmer");
   expect(device.zone).toBe("demo-child");
   expect(device.available).toBe(false);
-  const readings = device.capabilities
-    ?.filter(isReadableCapabilityId)
+  const readings = getCapabilityIds(device)
+    .filter(isReadableCapabilityId)
     .map((id) => getCapabilityValue(device, id));
   expect(readings).toEqual([false, null, 21]);
   expect(hasCapability(device, "dim")).toBe(true);
