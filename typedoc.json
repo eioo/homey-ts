@@ -4,6 +4,7 @@
   "entryPoints": ["src/index.ts"],
   "tsconfig": "tsconfig.build.json",
   "out": "out/api-docs",
+  "readme": "none",
   "disableSources": true,
   "excludeInternal": true,
   "treatWarningsAsErrors": true

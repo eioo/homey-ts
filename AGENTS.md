@@ -44,13 +44,12 @@ Do not invent an endpoint, field, enum, permission scope, or response contract. 
 
 For every new API operation, record the route, method, source, permission, firmware/model where observed, response status/shape, fixture and remaining uncertainty in the evidence ledger. If docs and observations disagree, document the discrepancy; do not widen or narrow types blindly. Keep generated files deterministic and edit the generator instead of its output. Check licenses before copying upstream data or code.
 
-## Live probing and safety
+## Hardware testing and safety
 
 - Normal tests must never contact a real Homey. Mock fetch or use a local test server. Keep live scripts outside default test discovery.
-- Never run a live probe without explicit operator authorization for the target and operation. An existing `.env` file or token is not authorization.
-- Default probes to an explicit GET allowlist, finite timeouts, low request rate, no redirects and no network discovery. Never sweep unknown routes.
+- Never run a live request without explicit operator authorization for the target and operation. An existing `.env` file or token is not authorization. Never sweep unknown routes.
 - Writes require separate approval, a specific test device and capability, a known safe value and a restoration plan. Do not execute flows, reset devices, change locks, alarms, thermostats, or other consequential settings in discovery.
-- Owner constraint: no real device changes in normal testing. Only the specific test light designated privately by the owner is eligible for a future, strictly necessary write test, with separate explicit approval. Bootstrap probes are GET-only.
+- Owner constraint: no real device changes in normal testing. Only the specific test light designated privately by the owner is eligible for a future, strictly necessary write test, with separate explicit approval.
 - Do not print, commit, transmit to third parties, or expose API keys, raw responses, device names, network details or other household data. Keep raw captures local and gitignored. Sanitize recursively and manually review before committing fixtures.
 - Preserve fixture structure, value types, nulls and consistent synthetic ID references. Do not preserve private identifiers embedded in map keys or URI strings. Prefer synthetic fixtures for sensitive endpoints.
 - Never disable TLS verification or forward authorization to a different origin. Do not put credentials in URL parameters or browser bundles.

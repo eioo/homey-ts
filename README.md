@@ -82,30 +82,13 @@ bun run verify:package
 bun run docs
 ```
 
-Open `out/api-docs/index.html` after running `bun run docs`. TypeDoc builds the public API reference from `src/index.ts` and its TSDoc comments. CI generates it on pushes and pull requests and attaches it as the `api-docs` artifact; there is no public site deployment. TypeDoc is development-only, and TypeScript is pinned to 6.0.3 for compatibility with it.
+Run `bun run site:build` and open `out/site/index.html` to preview the landing page and API reference. CI attaches the built site as `docs-site`. To publish it, set **Settings → Pages → Source → GitHub Actions** in the repository, then run the **GitHub Pages** workflow on the default branch. Pushes to default branches named `main` or `master` redeploy automatically.
+
+Run `bun run docs` for the standalone TypeDoc reference at `out/api-docs/index.html`. TypeDoc builds from `src/index.ts` and its TSDoc comments; TypeScript is pinned to 6.0.3 for TypeDoc compatibility.
 
 Oxlint and Oxfmt enforce lint and formatting; `tsc` checks types and emits ESM and declarations. `dev` watches type checks; `test:watch` watches offline tests. `check` runs format verification, lint, typecheck and `bun test`. CI tests the packed ESM in Bun 1.4.3 and type-checks the quick start against the packed declarations.
 
 The [device manager](src/managers/devices.ts) binds validated snapshots to the client. [Capability validators](src/capabilities.ts) own the supported value rules, and the [transport](src/transport.ts) handles requests, timeouts, and errors. See the [API evidence ledger](docs/api-evidence.md) for which behavior is documented, observed on hardware, or only tested with mocks.
-
-## API discovery
-
-Probe supports only three GET operations, one request per invocation. Start offline:
-
-```sh
-bun run probe --list
-bun run probe --operation devices.list
-```
-
-Create a private `.env` from `.env.example` if one does not already exist: `(umask 077; cp -n .env.example .env)`. Set `HOMEY_ADDRESS` to your trusted local HTTP(S) origin, `HOMEY_API_KEY` to a least-privilege read-only key, and `HOMEY_DEVICE_ID` to the selected device's ID for `devices.get`. Only run live probes for a Homey and operation you authorize:
-
-```sh
-bun run probe --operation devices.list --live
-bun run probe --operation devices.get --live
-bun run probe --operation zones.list --live --timeout-ms 15000
-```
-
-By default a live run saves private status/timing metadata and, on successful JSON, a sanitized fixture under `.probe/`. `--raw` additionally saves parsed private JSON, including JSON error bodies. For permission checks, use `--live --verify-only` instead: it validates the response in memory and reports success or failure without saving a capture. No redirects, retries or discovery. Nothing in `.probe/` should be shared as-is. Review fixtures before promoting them; use the same private seed for consistent IDs across captures. See the [API evidence ledger](docs/api-evidence.md) for upstream findings and `bun run generate` for local route inventory usage.
 
 ## Upstream references
 

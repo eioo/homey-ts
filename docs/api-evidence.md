@@ -58,7 +58,7 @@ Help confirms `--manager` accepts the manager ID, camel-case ID or spec key; `--
 
 ## Local endpoint ledger
 
-All rows cite V3 Local `3.21.3`; methods, paths and scopes were verified against its bundled assets and CLI export. See below for live observations. No mutations supported by the probe.
+All rows cite V3 Local `3.21.3`; methods, paths and scopes were verified against its bundled assets and CLI export. See below for live observations.
 
 | Operation                           | Method and path                                                      | Declared scope          | Evidence and open questions                                                                                                                                                                                                                                                                       |
 | ----------------------------------- | -------------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,7 +67,7 @@ All rows cite V3 Local `3.21.3`; methods, paths and scopes were verified against
 | `zones.list` / `getZones`           | `GET /api/manager/zones/zone`                                        | `homey.zone.readonly`   | CRUD `getAll`; check zone map, root/parent semantics and device-zone references.                                                                                                                                                                                                                  |
 | `device.set` / `setCapabilityValue` | `PUT /api/manager/devices/device/:deviceId/capability/:capabilityId` | `homey.device.control`  | Tested offline only. Requires both path parameters and body `value`; the SDK does not send the optional `opts` and `transactionId`.                                                                                                                                                               |
 
-The light write interface uses the pinned V3 Local route above and sends only `{ value }`. The SDK treats a 2xx status as acknowledgement, discards the body, and does not infer that the light reached the requested state. Integration tests cover a synthetic 204 and 403; no write was sent to hardware and the real acknowledgement format remains unverified. Discovery tooling still allows GETs only.
+The light write interface uses the pinned V3 Local route above and sends only `{ value }`. The SDK treats a 2xx status as acknowledgement, discards the body, and does not infer that the light reached the requested state. Integration tests cover a synthetic 204 and 403; no write was sent to hardware and the real acknowledgement format remains unverified.
 
 ### Authorized read-only observations
 
@@ -108,7 +108,7 @@ No projected field was missing in these captures. That does not establish requir
 
 ### Candidate reads outside the current SDK
 
-The pinned V3 Local spec (`homey-api` 3.21.3) declares these routes and scopes. None is implemented or allowlisted. The route metadata does not establish response envelopes, field optionality, or API-key grants.
+The pinned V3 Local spec (`homey-api` 3.21.3) declares these routes and scopes. None is implemented. The route metadata does not establish response envelopes, field optionality, or API-key grants.
 
 | Candidate          | Route                                | Declared scope            | Privacy consideration                                              |
 | ------------------ | ------------------------------------ | ------------------------- | ------------------------------------------------------------------ |
@@ -119,8 +119,8 @@ The pinned V3 Local spec (`homey-api` 3.21.3) declares these routes and scopes. 
 
 Only pursue a candidate with a concrete use case. Review public response evidence first, then seek separate authorization for any live request. Prefer structure-only output and synthetic fixtures; do not run flows, fetch log values, or capture variable values by default.
 
-## Generation and next evidence gate
+## Next evidence gate
 
-`bun run generate -- <local-v3-spec-or-full-cli-schema.json>` prints a deterministic local inventory of three reviewed GET operations with input SHA-256. It rejects missing or changed route/request metadata, does not generate response types, and does not feed the live allowlist. Keep its output private; use pinned local data before comparing merged exports. CI tests the generator against synthetic input without upstream packages.
+The bootstrap probe, capture tooling, and route generator were removed before release. The evidence above and synthetic SDK tests do not depend on that tooling.
 
 Once rights are clear, generate versioned request route/parameter metadata and standard capability value/range/enum maps with reviewed overrides. Keep auth, error and realtime contracts, runtime wire decoders, normalization and public types reviewed by hand. Keep external data `unknown`; inventory field presence and null counts across list/get, device classes and firmware. Decode only known invariants, tolerate unknown fields, preserve absent vs null, and narrow known capability IDs together with their validated value type. Unknown custom IDs should not widen known capability write signatures. Use a discriminated union only where an actual discriminator is justified. Record sanitized and observed shapes separately because sanitization removes fields and changes values. Finish the evidence gate before publishing a device API.

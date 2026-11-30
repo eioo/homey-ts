@@ -4,7 +4,7 @@
       "path": "devices/synthetic-list.json",
       "operation": "devices.list",
       "provenance": "Handwritten synthetic input; not a Homey response",
-      "purpose": "Exercise capture and sanitization, including missing vs null and dynamic keys",
+      "purpose": "Exercise ID-keyed devices, exact capability IDs, and unknown state values",
       "model": null,
       "firmware": null,
       "statusObserved": null,

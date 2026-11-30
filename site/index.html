@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A typed, local-first SDK for the Homey Web API." />
+    <title>homey-ts — A typed SDK for Homey</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <a class="wordmark" href="./"><span aria-hidden="true">⌂</span> homey-ts</a>
+        <a href="./api/index.html">API reference <span aria-hidden="true">↗</span></a>
+      </header>
+      <main>
+        <section class="hero" aria-labelledby="title">
+          <div>
+            <p class="eyebrow">TypeScript SDK · Built for Bun</p>
+            <h1 id="title">Your Homey.<br /><em>Typed.</em></h1>
+            <p class="intro">
+              List devices, read capability values, and control supported lights over your local
+              network. One import, no runtime dependencies.
+            </p>
+            <div class="links">
+              <a class="button" href="./api/index.html">Read the API reference</a>
+              <a href="#example">See an example <span aria-hidden="true">↓</span></a>
+            </div>
+          </div>
+          <figure id="example">
+            <figcaption><span aria-hidden="true">●</span> lights.ts</figcaption>
+            <pre><code><span class="keyword">import</span> { Homey } <span class="keyword">from</span> <span class="string">"homey-ts"</span>;
+
+<span class="keyword">const</span> address = Bun.env.HOMEY_ADDRESS;
+<span class="keyword">const</span> token = Bun.env.HOMEY_API_KEY;
+<span class="keyword">if</span> (!address || !token) {
+  <span class="keyword">throw new</span> Error(<span class="string">"Configure Homey first"</span>);
+}
+
+<span class="keyword">const</span> homey = <span class="keyword">new</span> Homey({ address, token });
+<span class="keyword">const</span> lights = <span class="keyword">await</span> homey.devices.list({
+  class: <span class="string">"light"</span>,
+});
+
+<span class="keyword">const</span> light = lights[0];
+<span class="keyword">if</span> (light?.has(<span class="string">"dim"</span>)) {
+  <span class="keyword">const</span> dim = <span class="keyword">await</span> light.get(<span class="string">"dim"</span>);
+  console.log(dim); <span class="comment">// number | null</span>
+}</code></pre>
+          </figure>
+        </section>
+        <section class="features" aria-label="SDK features">
+          <article>
+            <h2>01 / Local by default</h2>
+            <p>Connect directly to your Homey with a local API key. No cloud session required.</p>
+          </article>
+          <article>
+            <h2>02 / Typed by capability</h2>
+            <p>
+              Read known values with inferred types. Check each device for the capabilities it
+              actually reports.
+            </p>
+          </article>
+          <article>
+            <h2>03 / Explicit requests</h2>
+            <p>
+              Use <code>get()</code> for fresh state or <code>peek()</code> to read a snapshot
+              without another request.
+            </p>
+          </article>
+        </section>
+      </main>
+      <footer>
+        <span>MIT licensed · Unofficial and not affiliated with Athom</span
+        ><a href="./api/index.html">API reference</a>
+      </footer>
+    </div>
+  </body>
+</html>

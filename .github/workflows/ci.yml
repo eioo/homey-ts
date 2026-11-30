@@ -22,9 +22,9 @@ jobs:
       - run: bun test
       - run: bun run build
       - run: bun run verify:package
-      - run: bun run docs
+      - run: bun run site:build
       - uses: actions/upload-artifact@v4
         with:
-          name: api-docs
-          path: out/api-docs/
+          name: docs-site
+          path: out/site/
           if-no-files-found: error
