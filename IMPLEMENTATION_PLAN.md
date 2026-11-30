@@ -1,6 +1,6 @@
 # Implementation plan: homey-ts
 
-Status: offline bootstrap and first owner-authorized read-only captures completed. Device list/get and zone list observations are in the evidence ledger. A minimal internal device decoder is implemented; public transport and manager remain pending.
+Status: bootstrap and first read-only device client completed. Device list/get and zone list observations are in the evidence ledger. Capability metadata and writes remain pending.
 
 ## Phase 0 — Bootstrap
 
@@ -105,18 +105,17 @@ Exit gate: real sanitized list/get samples from the authorized Homey, reviewed f
 
 ## Phase 2 — Transport and errors
 
-- [ ] Implement client configuration and a small injectable HTTP transport.
-- [ ] Validate base origin, encode path parameters, attach bearer header, handle optional JSON body.
-- [ ] Implement timeout, caller cancellation, status handling, safe error parsing and empty-body policy.
-- [ ] Decode unknown JSON through endpoint-specific decoders; expose typed errors without credentials or raw sensitive content.
-- [ ] Test network failures, 401/403/404/429/5xx, invalid JSON, empty body, abort, timeout, redirects and URL encoding using mocked fetch/local test server. No external traffic in CI.
+- [x] Implement client configuration and an injectable GET transport with origin validation, path encoding and bearer authentication.
+- [x] Implement timeout, caller cancellation, status handling, body size limit and empty-body policy. Do not expose HTTP error bodies.
+- [x] Decode unknown JSON through endpoint-specific decoders; expose typed errors without credentials or raw sensitive content.
+- [x] Test network failures, 401/403/404/429/5xx, invalid JSON, empty body, abort, timeout, redirects and URL encoding with mocked fetch.
 
 Exit gate: all transport tests pass and error paths do not leak the token.
 
 ## Phase 3 — Devices and capabilities
 
-- [ ] Implement `homey.devices.list()` and `.get(id)` based on Phase 1 fixtures.
-- [ ] Normalize the device map to an array; retain capability metadata and meaningful unknown/null states.
+- [x] Implement `homey.devices.list()` and `.get(id)` using the reviewed device projection; normalize the device map and preserve missing fields versus nullable notes.
+- [ ] Decode capability metadata and values once their wire contracts are reviewed.
 - [ ] Define separate readable and writable capability maps; start with verified Hue capability IDs and values.
 - [ ] Implement `setCapability` with correlated types, runtime range/enum checks, and explicit `setCustomCapability` escape hatch.
 - [ ] Test list/get decoding, missing/extra fields, custom capabilities, invalid values and compile-time mismatches.
@@ -159,4 +158,4 @@ Phase 4 may follow the first release rather than block it.
 
 ## Immediate next action
 
-Implement the injectable read-only SDK transport and connect device list/get to the internal decoder using mocked HTTP tests. Keep capability metadata provisional pending further evidence. No real device changes during testing; only the privately designated test light could be considered for a future strictly necessary write test, with separate approval.
+Review capability metadata and value semantics before adding them to the read-only device projection. No real device changes during testing; only the privately designated test light could be considered for a future strictly necessary write test, with separate approval.

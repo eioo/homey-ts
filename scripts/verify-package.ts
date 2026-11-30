@@ -16,6 +16,8 @@ try {
   const contents = run(["tar", "-tzf", archive]).split("\n").sort();
   const expected = [
     "package/README.md",
+    "package/dist/client.d.ts",
+    "package/dist/client.js",
     "package/dist/index.d.ts",
     "package/dist/index.js",
     "package/dist/errors.d.ts",
@@ -24,6 +26,10 @@ try {
     "package/dist/transport.js",
     "package/dist/internal/decode-device.d.ts",
     "package/dist/internal/decode-device.js",
+    "package/dist/managers/devices.d.ts",
+    "package/dist/managers/devices.js",
+    "package/dist/types/device.d.ts",
+    "package/dist/types/device.js",
     "package/package.json",
   ].sort();
   if (JSON.stringify(contents) !== JSON.stringify(expected)) {
@@ -37,8 +43,15 @@ try {
   renameSync(join(temp, "package"), join(modules, "homey-ts"));
   writeFileSync(
     join(temp, "verify.mjs"),
-    `import * as sdk from 'homey-ts';
-if (Object.keys(sdk).length) throw new Error('Unexpected public API');
+    `import { Homey, HomeyError } from 'homey-ts';
+let calls = 0;
+const homey = new Homey({ address: 'https://example.invalid', token: 'fake', fetch: async () => {
+  calls++;
+  return Response.json({ demo: { id: 'demo' } });
+} });
+if (calls !== 0) throw new Error('Unexpected request in constructor');
+if ((await homey.devices.list())[0]?.id !== 'demo' || calls !== 1) throw new Error('Unexpected device result');
+if (!(new HomeyError('devices.list', { kind: 'network' }, 'test') instanceof Error)) throw new Error('Missing HomeyError');
 try { await import('homey-ts/dist/internal/decode-device.js'); throw new Error('Unexpected deep import'); }
 catch (error) {
   if (error.code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED' && !(process.versions.bun && error.code === 'ERR_MODULE_NOT_FOUND')) throw error;
@@ -47,12 +60,13 @@ catch (error) {
   );
   writeFileSync(
     join(temp, "verify.mts"),
-    `import * as sdk from 'homey-ts';
-type Empty<Names extends never> = Names;
-type Exports = Empty<keyof typeof sdk>;
-// @ts-expect-error The bootstrap has no public client.
-import { Homey } from 'homey-ts';
-void Homey;
+    `import { Homey, type HomeyDevice } from 'homey-ts';
+const homey = new Homey({ address: 'http://example.invalid', token: 'fake' });
+const devices: readonly HomeyDevice[] = await homey.devices.list();
+// @ts-expect-error Devices are read-only.
+devices.push({ id: 'bad' });
+// @ts-expect-error The SDK does not expose device writes yet.
+await homey.devices.setCapability('demo', 'onoff', true);
 `,
   );
   for (const runtime of ["node", "bun"]) run([runtime, "verify.mjs"], temp);

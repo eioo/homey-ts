@@ -1,6 +1,6 @@
 # Design: homey-ts
 
-Status: discovery bootstrap implemented; SDK contracts proposed | Scope: local REST SDK first
+Status: read-only device client implemented; capability values and writes proposed | Scope: local REST SDK first
 
 ## 1. Context and constraints
 
@@ -14,7 +14,7 @@ Initial scope: local API key, list/get devices, inspect capabilities and current
 
 ## 3. Architecture
 
-Bootstrap ships only a private, empty ESM entry point, with development-only transport, capture, sanitization and generation under `scripts/`. The following layout describes the future SDK, not implemented modules.
+The private ESM entry point exports the read-only client. The separate Bun discovery tooling preserves evidence without passing it through the SDK decoder.
 
 ```text
 src/
@@ -24,8 +24,8 @@ src/
   errors.ts
   managers/devices.ts
   types/device.ts
-  types/capability.ts
-  internal/decode.ts       boundary validation
+  types/capability.ts      planned
+  internal/decode-device.ts  boundary validation
   generated/              only after generator is justified
 scripts/
   probe.ts                 Bun-only, explicit live calls
@@ -44,36 +44,23 @@ tests/
 
 Managers depend on a small internal transport interface, not on global state. Inject fetch for tests. The client owns a base address, credentials and configuration; creating it performs no network request. No persistent device cache or mutable singleton in the initial release.
 
-## 4. Proposed API
+## 4. Device API
 
 ```ts
 interface HomeyOptions {
   address: string;
   token: string;
   timeoutMs?: number;
-  fetch?: typeof globalThis.fetch;
+  fetch?: HomeyFetch;
 }
 
 interface RequestOptions {
   signal?: AbortSignal;
 }
 
-// Illustrative signatures, pending API discovery.
 interface DevicesManager {
-  list(options?: RequestOptions): Promise<HomeyDevice[]>;
+  list(options?: RequestOptions): Promise<readonly HomeyDevice[]>;
   get(id: string, options?: RequestOptions): Promise<HomeyDevice>;
-  setCapability<K extends keyof WritableCapabilityMap>(
-    id: string,
-    capability: K,
-    value: WritableCapabilityMap[K],
-    options?: RequestOptions,
-  ): Promise<void>;
-  setCustomCapability(
-    id: string,
-    capability: string,
-    value: JsonValue,
-    options?: RequestOptions,
-  ): Promise<void>;
 }
 ```
 
@@ -81,7 +68,7 @@ Use one naming style across managers: list, get, create, update, delete where me
 
 ## 5. HTTP contract and transport
 
-Route facts from V3 Local specs; response shapes and actual hardware behavior remain unverified. See [API evidence](docs/api-evidence.md).
+Read routes and response envelopes were observed on one Homey Pro; compatibility across firmware and write behavior remain unverified. See [API evidence](docs/api-evidence.md).
 
 | Operation      | Method | Path                                                       | Expected response (unverified shape) |
 | -------------- | ------ | ---------------------------------------------------------- | ------------------------------------ |

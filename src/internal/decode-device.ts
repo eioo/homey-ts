@@ -1,11 +1,4 @@
-/** Internal projection, not a complete Homey wire or public type. */
-export interface DecodedDevice {
-  readonly id: string;
-  readonly name?: string;
-  readonly class?: string;
-  readonly note?: string | null;
-  readonly capabilities?: readonly string[];
-}
+import type { HomeyDevice } from "../types/device.js";
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -22,7 +15,7 @@ function decodeOptionalText(
   return value;
 }
 
-export function decodeDevice(value: unknown): DecodedDevice {
+export function decodeDevice(value: unknown): HomeyDevice {
   if (!isObject(value)) throw new Error("Invalid device response: expected an object.");
   const id = value.id;
   if (!Object.hasOwn(value, "id") || typeof id !== "string" || !id.trim()) {
@@ -65,7 +58,7 @@ export function decodeDevice(value: unknown): DecodedDevice {
   };
 }
 
-export function decodeDeviceList(value: unknown): readonly DecodedDevice[] {
+export function decodeDeviceList(value: unknown): readonly HomeyDevice[] {
   if (!isObject(value))
     throw new Error("Invalid device list response: expected an ID-keyed object.");
   return Object.entries(value).map(([key, wire]) => {

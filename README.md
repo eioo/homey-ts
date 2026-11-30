@@ -4,7 +4,7 @@
 
 An unofficial, local-first TypeScript SDK for the Homey Web API. Built with Bun, Oxlint and Oxfmt; designed for standard JavaScript runtimes.
 
-> Status: discovery bootstrap. The ESM entry point intentionally exports nothing. The proposed client below is not implemented or published. The npm registry returned 404 for `homey-ts` during bootstrap; this does not reserve the name.
+> Status: private pre-release. Device list and get are implemented. Capability values and writes are not exposed yet. Nothing has been published.
 
 ## Goals
 
@@ -14,32 +14,26 @@ An unofficial, local-first TypeScript SDK for the Homey Web API. Built with Bun,
 - Types informed by documentation and sanitized real-device responses.
 - Predictable errors, explicit cancellation and a small public API.
 
-## Intended usage
+## Read-only client
 
-Once published (name pending):
-
-```sh
-bun add homey-ts
-```
+The package is not on npm. Build locally with `bun run build`; use the ESM entry point from source in this workspace or a locally packed copy in another project.
 
 ```ts
 import { Homey } from "homey-ts";
 
-const homey = new Homey({
-  address: "http://192.168.1.100",
-  token: process.env.HOMEY_API_KEY!, // validate configuration in production
-});
+const { HOMEY_ADDRESS: address, HOMEY_API_KEY: token } = process.env;
+if (!address || !token) throw new Error("Set HOMEY_ADDRESS and HOMEY_API_KEY.");
+const homey = new Homey({ address, token });
 
 const devices = await homey.devices.list();
 const lights = devices.filter((device) => device.class === "light");
 console.table(lights.map(({ id, name }) => ({ id, name })));
 
 const light = await homey.devices.get("your-device-id");
-await homey.devices.setCapability(light.id, "onoff", true);
-await homey.devices.setCapability(light.id, "dim", 0.5);
+console.log(light.capabilities); // Capability IDs, not current values.
 ```
 
-Known capability IDs should infer their value types; invalid combinations such as `setCapability(id, "dim", "bright")` should fail compilation. The device's actual support for a capability still needs runtime checking.
+Construction does not make a request. Each method takes optional `{ signal }` for cancellation and uses the configured `timeoutMs` (10 seconds by default). On request failure, narrow `error instanceof HomeyError`, then check `error.details.kind` and, for HTTP or invalid-response errors, `error.details.status`. Error messages do not include credentials or response bodies.
 
 Create a local API key in the [Homey Web App](https://my.homey.app/) using the smallest required permissions. Local API keys do not require an OAuth callback URL. See [Homey's API key guide](https://support.homey.app/hc/en-us/articles/8178797067292-Create-and-use-API-Keys-on-Homey-Pro). The initial target is a Homey Pro with local API-key support; compatibility beyond tested hardware is not claimed.
 

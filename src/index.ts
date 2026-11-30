@@ -1,2 +1,6 @@
-// Intentionally no public client until wire contracts have been reviewed.
-export {};
+export { Homey } from "./client.js";
+export { HomeyError } from "./errors.js";
+export type { HomeyErrorDetails, HomeyOperation } from "./errors.js";
+export type { DevicesManager } from "./managers/devices.js";
+export type { HomeyFetch, HomeyOptions, RequestOptions } from "./transport.js";
+export type { HomeyDevice } from "./types/device.js";
