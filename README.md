@@ -72,7 +72,18 @@ const currentBrightness = await light.get("dim"); // number | null
 
 Use `peek()` when displaying multiple values or looping over devices. It returns `null` for an explicit null and `undefined` for missing or unrecognized values. `get()` returns `null` for all three and does not update the snapshot. To refresh several values together, fetch the device once and call `peek()` on the new snapshot.
 
-Typed reads cover a [reviewed subset](https://eioo.github.io/homey-ts/api/interfaces/ReadableCapabilityMap.html) of [Homey's built-in catalog](https://apps-sdk-v3.developer.homey.app/tutorial-device-capabilities.html). They accept dotted IDs such as `measure_temperature.inside` and look up the exact ID. Built-in IDs outside that subset and custom IDs still appear in `device.capabilities` when reported by the device. Use `device.capabilityStates?.get(id)?.value` to read those snapshot values, then narrow the `unknown` value before use. `capabilities` uses Homey's list when present, even if empty, and falls back to state keys otherwise.
+Typed reads accept dotted IDs such as `measure_temperature.inside` and look up the exact ID. `capabilities` uses Homey's list when present, even if empty, and falls back to state keys otherwise.
+
+### Read a custom or dynamic capability
+
+```ts
+for (const id of light.capabilities) {
+  const value = light.peekCustom(id); // unknown; no extra request
+  if (typeof value === "number") console.log(id, value);
+}
+```
+
+`device.getCustom(id)` fetches an arbitrary ID with one GET; missing and explicit null both return `null`. `device.peekCustom(id)` reads the snapshot, preserving missing `undefined` and explicit `null`. Both preserve raw values without coercion. Use these methods for app-defined IDs, dynamic strings, or values outside the typed catalog.
 
 ### Control a light
 
@@ -113,6 +124,28 @@ try {
 
 Construction does not make a request. Network methods take optional `{ signal }` for cancellation and use the configured `timeoutMs` (10 seconds by default). On request failure, narrow `error instanceof HomeyError`, then check `error.details.kind` and, for HTTP or invalid-response errors, `error.details.status`. Error messages do not include credentials or response bodies.
 
+## Full built-in capability typing
+
+The SDK ships a [reviewed default set](https://eioo.github.io/homey-ts/api/interfaces/ReadableCapabilityMap.html). For the full [Homey catalog](https://apps-sdk-v3.developer.homey.app/tutorial-device-capabilities.html), generate a local TypeScript file from `homey-lib`'s capability JSON definitions. The generator was verified with all 184 IDs in `homey-lib` `2.54.0`. It only reads local files, and `homey-lib` is not a runtime dependency. Upstream definitions and generated output are not bundled; check upstream terms before redistributing them.
+
+```sh
+bun add --dev --exact --ignore-scripts homey-lib@2.54.0
+bun ./node_modules/homey-ts/scripts/generate-capabilities.ts \
+  ./node_modules/homey-lib/assets/capability/capabilities \
+  ./homey-capabilities.local.ts
+```
+
+```ts
+import { Homey } from "homey-ts";
+import catalog from "./homey-capabilities.local.js";
+
+const homey = new Homey({ address, token }, catalog); // credentials from Quick start
+const device = await homey.devices.get("your-device-id");
+const moisture = device.peek("measure_moisture"); // number | null | undefined
+```
+
+`get()` and `peek()` validate numbers, booleans, strings, and enum literals. The SDK's default readers take precedence if the catalog overlaps. Catalog presence does not imply that a device reports a value, that firmware supports the ID, or that the capability is writable. The `set()` allowlist stays limited to light controls.
+
 ## API keys
 
 Create a local API key in the [Homey Web App](https://my.homey.app/) using the smallest required permissions. Local API keys do not require an OAuth callback URL. See [Homey's API key guide](https://support.homey.app/hc/en-us/articles/8178797067292-Create-and-use-API-Keys-on-Homey-Pro). The initial target is a Homey Pro with local API-key support; compatibility beyond tested hardware is not claimed.
@@ -127,6 +160,7 @@ Keep keys on a trusted backend, never in a public browser bundle. For a single-l
 
 - [x] Local API-key authentication, device listing and filtering, and zone listing.
 - [x] Typed capability reads from a snapshot or a fresh request.
+- [x] Generate full built-in capability typing locally without bundling upstream definitions.
 - [x] Typed writes for selected light capabilities. Tested with mocked responses; not yet verified on hardware.
 - [x] Hosted [API reference](https://eioo.github.io/homey-ts/api/) and offline CI checks.
 
@@ -135,7 +169,6 @@ Keep keys on a trusted backend, never in a public browser bundle. For a single-l
 - [ ] Publish the first npm release.
 - [ ] Verify light writes on real hardware and document compatibility across more Homey models and firmware versions.
 - [ ] Confirm the minimum API-key permissions needed for reads and writes.
-- [ ] Expand typed capability coverage. Full catalog redistribution remains pending license clarification.
 
 Realtime subscriptions, cloud authentication, and broader API coverage are not implemented or scheduled for the first release.
 

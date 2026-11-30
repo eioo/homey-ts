@@ -1,8 +1,9 @@
 import type { RequestOptions } from "../transport.js";
 import type {
   HomeyCapabilityState,
-  ReadableCapabilityId,
-  ReadableCapabilityMap,
+  CapabilityBase,
+  CapabilityCatalog,
+  CapabilityValue,
   WritableLightValue,
 } from "./capability.js";
 
@@ -23,18 +24,22 @@ export interface HomeyDeviceSnapshot {
 }
 
 /** A device snapshot with methods bound to its Homey connection. */
-export interface HomeyDevice extends HomeyDeviceSnapshot {
+export interface HomeyDevice<C extends CapabilityCatalog = {}> extends HomeyDeviceSnapshot {
   /** Reported IDs, falling back to state keys only if Homey omits its list. */
   readonly capabilities: readonly string[];
   /** Fetch fresh state with one GET. Returns null for missing, null or unrecognized values. Does not update this snapshot. */
-  get<K extends keyof ReadableCapabilityMap>(
-    id: ReadableCapabilityId<K>,
+  get<K extends CapabilityBase<C>>(
+    id: K | `${K}.${string}`,
     options?: RequestOptions,
-  ): Promise<ReadableCapabilityMap[K] | null>;
+  ): Promise<CapabilityValue<C, K> | null>;
   /** Read this snapshot without a request. Null is explicit; undefined means missing or unrecognized. */
-  peek<K extends keyof ReadableCapabilityMap>(
-    id: ReadableCapabilityId<K>,
-  ): ReadableCapabilityMap[K] | null | undefined;
+  peek<K extends CapabilityBase<C>>(
+    id: K | `${K}.${string}`,
+  ): CapabilityValue<C, K> | null | undefined;
+  /** Fetch an arbitrary exact capability ID with one GET. Missing values return null. */
+  getCustom(id: string, options?: RequestOptions): Promise<unknown>;
+  /** Read an arbitrary exact capability ID from this snapshot. Narrow the raw value before use. */
+  peekCustom(id: string): unknown;
   /** Write a standard light capability with one PUT. Success means acknowledgement, not physical state confirmation. Does not update this snapshot. */
   set(...args: WritableLightValue): Promise<void>;
   /** Check whether the snapshot reports this exact capability ID. */

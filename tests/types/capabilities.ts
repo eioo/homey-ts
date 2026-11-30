@@ -1,4 +1,4 @@
-import type { HomeyDevice } from "../../src/index.js";
+import { Homey, type HomeyDevice, type HomeyOptions } from "../../src/index.js";
 
 export async function testHandle(light: HomeyDevice, id: "dim" | "onoff") {
   const brightness: number | null = await light.get("dim");
@@ -23,11 +23,27 @@ export function testSnapshot(device: HomeyDevice, id: string) {
   );
   // @ts-expect-error A known boolean capability cannot be read as a number.
   const wrong: number | null | undefined = device.peek("alarm_motion.hall");
-  // @ts-expect-error Arbitrary IDs use capabilityStates, not the typed reader.
+  // @ts-expect-error Arbitrary IDs use peekCustom, not the typed reader.
   device.peek(id);
   // @ts-expect-error A raw value is unknown until narrowed.
-  const custom: string = device.capabilityStates?.get(id)?.value;
+  const custom: string = device.peekCustom(id);
   return { dim, motion, stuck, mode, wrong, custom };
+}
+
+export async function testCatalog(options: HomeyOptions) {
+  const homey = new Homey(options, { demo_enum: ["a", "b"], demo_number: "number" } as const);
+  // @ts-expect-error Catalog types cannot be supplied without the runtime catalog.
+  new Homey<{ demo_enum: readonly ["a", "b"] }>(options);
+  const device = await homey.devices.get("demo");
+  const mode: "a" | "b" | null = await device.get("demo_enum.example");
+  const measure: number | null | undefined = device.peek("demo_number");
+  // @ts-expect-error Read coverage does not extend supported writes.
+  await device.set("demo_enum", "a");
+  // @ts-expect-error Catalog values are checked by ID.
+  const wrong: boolean | null = await device.get("demo_enum");
+  // @ts-expect-error Raw fresh values require narrowing.
+  const raw: number = await device.getCustom("demo_number");
+  return { mode, measure, wrong, raw };
 }
 
 export async function testSafetyAlarm(device: HomeyDevice) {

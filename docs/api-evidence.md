@@ -23,6 +23,8 @@ Bootstrap snapshot and authorized read-only follow-up, 2026-11-30. Live observat
 
 - `alarm_safety` and `alarm_stuck` are boolean in the pinned `homey-lib` definitions. Both have typed reads; neither was added to the write allowlist. Coverage comparison against that version: 24 of 184 built-in IDs have typed readers. This is not a count of live device support or necessarily the count in the current online catalog.
 
+- The optional local catalog accepts all 184 definitions in `homey-lib` `2.54.0`: 64 boolean, 72 number, 3 string, and 45 enum. The ID set matched the embedded Apps SDK capability reference on 2026-11-30. Generation keeps only IDs and value kinds or enum literals. No generated catalog ships. The catalog does not claim that a capability produces a readable state; some IDs are action-only. Arbitrary reads use the existing device GET and no new endpoint. The light write allowlist is unchanged.
+
 ## CLI verification
 
 Installed in an isolated temporary Bun project with `bun add --exact --ignore-scripts homey@4.6.4 homey-api@3.21.3 homey-lib@2.54.0`. Ran `homey --version`, `homey api --help`, `homey api schema --help`, and all four commands below via that project's `node_modules/.bin/homey` with an empty temporary HOME. No login, discovery, or Homey target was needed.

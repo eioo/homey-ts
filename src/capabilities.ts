@@ -1,5 +1,7 @@
 import type {
-  ReadableCapabilityId,
+  CapabilityBase,
+  CapabilityCatalog,
+  CapabilityValue,
   ReadableCapabilityMap,
   WritableLightCapabilityMap,
 } from "./types/capability.js";
@@ -42,11 +44,10 @@ const readers: {
     value === "up" || value === "idle" || value === "down" ? value : undefined,
 };
 
-function getBaseCapabilityId(id: string): BaseCapabilityId | undefined {
+function getBaseCapabilityId(id: string): string | undefined {
   const dot = id.indexOf(".");
   if (dot !== -1 && (dot === id.length - 1 || id.includes("#"))) return undefined;
-  const base = dot === -1 ? id : id.slice(0, dot);
-  return Object.hasOwn(readers, base) ? (base as BaseCapabilityId) : undefined;
+  return dot === -1 ? id : id.slice(0, dot);
 }
 
 /**
@@ -74,17 +75,42 @@ export function isWritableLightValue(
   return Object.hasOwn(writers, id) && writers[id](value);
 }
 
-/**
- * Read a standard capability or a dotted sub-capability by its exact reported ID.
- * Null is explicit wire null; undefined means missing or unrecognized.
- */
-export function getCapabilityValue<K extends keyof ReadableCapabilityMap>(
-  device: HomeyDeviceSnapshot,
-  id: ReadableCapabilityId<K>,
-): ReadableCapabilityMap[K] | null | undefined;
-export function getCapabilityValue(device: HomeyDeviceSnapshot, id: string) {
-  const base = getBaseCapabilityId(id);
-  if (base === undefined) return undefined;
-  const value = device.capabilityStates?.get(id)?.value;
-  return value === null ? null : readers[base](value);
+export function readRawCapability(device: HomeyDeviceSnapshot, id: string): unknown {
+  return device.capabilityStates?.get(id)?.value;
+}
+
+/** Read a built-in capability by its exact reported ID. */
+export const getCapabilityValue = createCapabilityReader();
+
+export function createCapabilityReader<C extends CapabilityCatalog = {}>(catalog?: C) {
+  const extra = new Map<string, CapabilityCatalog[string]>();
+  for (const [id, kind] of Object.entries(catalog ?? {})) {
+    extra.set(id, typeof kind === "string" ? kind : [...kind]);
+  }
+
+  return function read<K extends CapabilityBase<C>>(
+    device: HomeyDeviceSnapshot,
+    id: K | `${K}.${string}`,
+  ): CapabilityValue<C, K> | null | undefined {
+    const base = getBaseCapabilityId(id);
+    if (base === undefined) return undefined;
+    const builtin = Object.hasOwn(readers, base) ? readers[base as BaseCapabilityId] : undefined;
+    const kind = extra.get(base);
+    if (!builtin && kind === undefined) return undefined;
+    const value = readRawCapability(device, id);
+    if (value === null) return null;
+    const decoded = builtin
+      ? builtin(value)
+      : kind === "number"
+        ? finiteNumber(value)
+        : typeof kind === "string"
+          ? typeof value === kind
+            ? value
+            : undefined
+          : typeof value === "string" && kind?.includes(value)
+            ? value
+            : undefined;
+    // Runtime lookup and CapabilityValue both give built-ins precedence over catalog entries.
+    return decoded as CapabilityValue<C, K> | undefined;
+  };
 }

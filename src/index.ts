@@ -7,6 +7,10 @@ export type { HomeyFetch, HomeyOptions, RequestOptions } from "./transport.js";
 export type { HomeyDevice, HomeyDeviceSnapshot } from "./types/device.js";
 export type { HomeyZone } from "./types/zone.js";
 export type {
+  CapabilityBase,
+  CapabilityCatalog,
+  CapabilityValue,
+  CatalogValue,
   HomeyCapabilityState,
   ReadableCapabilityId,
   ReadableCapabilityMap,

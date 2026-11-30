@@ -46,6 +46,7 @@ try {
     "package/dist/types/capability.d.ts",
     "package/dist/types/capability.js",
     "package/package.json",
+    "package/scripts/generate-capabilities.ts",
     "package/site/logo.svg",
   ].sort();
   if (JSON.stringify(contents) !== JSON.stringify(expected)) {

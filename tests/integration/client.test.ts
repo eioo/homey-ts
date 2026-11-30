@@ -111,8 +111,62 @@ test("reads reported presence and typed or raw values from one device snapshot",
   expect(device.has("dim")).toBe(true);
   expect(device.has("light_hue")).toBe(false);
   expect(device.has("vendor.reading#demo")).toBe(true);
-  expect(device.capabilityStates?.get("vendor.reading#demo")?.value).toEqual({ sample: 4 });
+  expect(device.peekCustom("vendor.reading#demo")).toEqual({ sample: 4 });
   expect(requests).toEqual(["/api/manager/devices/device/demo-dimmer"]);
+});
+
+test("local catalog validates reads while custom reads preserve raw values", async () => {
+  let calls = 0;
+  const id = "demo";
+  const homey = new Homey(
+    {
+      ...config,
+      async fetch(url, init) {
+        calls++;
+        expect(init.method).toBe("GET");
+        const data = {
+          id,
+          capabilitiesObj: {
+            "demo_mode.main": { value: calls === 1 ? "low" : "high" },
+            "demo_mode.other": { value: "unlisted" },
+            "demo_mode.empty": { value: null },
+            demo_alarm: { value: false },
+            demo_count: { value: 0 },
+            demo_label: { value: "" },
+            onoff: { value: true },
+            "vendor.reading#demo": { value: { count: calls } },
+          },
+        };
+        return Response.json(url.pathname.endsWith("/device") ? { [id]: data } : data);
+      },
+    },
+    {
+      demo_mode: ["low", "high"],
+      demo_alarm: "boolean",
+      demo_count: "number",
+      demo_label: "string",
+      onoff: "string",
+    },
+  );
+  const [device] = await homey.devices.list();
+  if (!device) throw new Error("Expected a device from the fixture.");
+  expect(device.peek("demo_mode.main")).toBe("low");
+  expect(device.peek("demo_mode.other")).toBeUndefined();
+  expect(device.peek("demo_mode.empty")).toBeNull();
+  expect(device.peek("demo_alarm")).toBe(false);
+  expect(device.peek("demo_count")).toBe(0);
+  expect(device.peek("demo_label")).toBe("");
+  expect(device.peek("onoff")).toBe(true);
+  expect(device.peekCustom("demo_mode.other")).toBe("unlisted");
+  expect(device.peekCustom("demo_mode.empty")).toBeNull();
+  expect(device.peekCustom("missing")).toBeUndefined();
+  expect(calls).toBe(1);
+  expect(await device.get("demo_mode.main")).toBe("high");
+  expect(await device.getCustom("vendor.reading#demo")).toEqual({ count: 3 });
+  expect(await device.getCustom("missing")).toBeNull();
+  expect(device.peekCustom("vendor.reading#demo")).toEqual({ count: 1 });
+  expect(device.peek("demo_mode.main")).toBe("low");
+  expect(calls).toBe(4);
 });
 
 test("capability presence uses exact IDs and an explicit list wins over state keys", async () => {

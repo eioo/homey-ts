@@ -28,6 +28,37 @@ export interface ReadableCapabilityMap {
   windowcoverings_state: "up" | "idle" | "down";
 }
 
+/** Optional catalog of additional standard read types. Arrays describe enum literals. */
+export type CapabilityCatalog = Readonly<
+  Record<string, "boolean" | "number" | "string" | readonly string[]>
+>;
+
+/** Convert a catalog descriptor to its TypeScript value type. */
+export type CatalogValue<T> = T extends "boolean"
+  ? boolean
+  : T extends "number"
+    ? number
+    : T extends "string"
+      ? string
+      : T extends readonly string[]
+        ? T[number]
+        : never;
+
+/** Base IDs available from the default and local read catalogs. */
+export type CapabilityBase<C extends CapabilityCatalog> =
+  | keyof ReadableCapabilityMap
+  | (string extends keyof C ? never : Extract<keyof C, string>);
+
+/** Value type for a base ID. Default definitions take precedence. */
+export type CapabilityValue<
+  C extends CapabilityCatalog,
+  K extends CapabilityBase<C>,
+> = K extends keyof ReadableCapabilityMap
+  ? ReadableCapabilityMap[K]
+  : K extends keyof C
+    ? CatalogValue<C[K]>
+    : never;
+
 /** Reviewed light capability writes. Actual device support is checked separately. */
 export type WritableLightCapabilityMap = Pick<
   ReadableCapabilityMap,

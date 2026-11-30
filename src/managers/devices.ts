@@ -1,7 +1,13 @@
 import { decodeDevice, decodeDeviceList } from "../internal/decode-device.js";
-import { getCapabilityIds, getCapabilityValue, isWritableLightValue } from "../capabilities.js";
+import {
+  createCapabilityReader,
+  getCapabilityIds,
+  isWritableLightValue,
+  readRawCapability,
+} from "../capabilities.js";
 import type { RequestOptions, Transport } from "../transport.js";
 import type { HomeyDevice, HomeyDeviceSnapshot } from "../types/device.js";
+import type { CapabilityCatalog } from "../types/capability.js";
 
 export interface DeviceListOptions extends RequestOptions {
   /** Exact, case-sensitive device class. Filtering is local; one GET is sent. */
@@ -9,11 +15,11 @@ export interface DeviceListOptions extends RequestOptions {
 }
 
 /** Find devices and obtain handles bound to this Homey. */
-export interface DevicesManager {
+export interface DevicesManager<C extends CapabilityCatalog = {}> {
   /** List devices, normalizing the ID-keyed response to an array. */
-  list(options?: DeviceListOptions): Promise<readonly HomeyDevice[]>;
+  list(options?: DeviceListOptions): Promise<readonly HomeyDevice<C>[]>;
   /** Fetch the device with the given ID. */
-  get(id: string, options?: RequestOptions): Promise<HomeyDevice>;
+  get(id: string, options?: RequestOptions): Promise<HomeyDevice<C>>;
 }
 
 const path = "/api/manager/devices/device";
@@ -29,7 +35,11 @@ function devicePath(id: string): string {
   }
 }
 
-export function createDevicesManager(transport: Transport): DevicesManager {
+export function createDevicesManager<C extends CapabilityCatalog>(
+  transport: Transport,
+  catalog?: C,
+): DevicesManager<C> {
+  const readCapability = createCapabilityReader(catalog);
   async function read(id: string, options?: RequestOptions) {
     return transport.get(
       "devices.get",
@@ -43,16 +53,20 @@ export function createDevicesManager(transport: Transport): DevicesManager {
     );
   }
 
-  function bind(snapshot: HomeyDeviceSnapshot): HomeyDevice {
+  function bind(snapshot: HomeyDeviceSnapshot): HomeyDevice<C> {
     const capabilities = Object.freeze(getCapabilityIds(snapshot));
     const has = (id: string) => capabilities.includes(id);
     return {
       ...snapshot,
       capabilities,
       async get(id, options) {
-        return getCapabilityValue(await read(snapshot.id, options), id) ?? null;
+        return readCapability(await read(snapshot.id, options), id) ?? null;
       },
-      peek: (id) => getCapabilityValue(snapshot, id),
+      peek: (id) => readCapability(snapshot, id),
+      async getCustom(id, options) {
+        return readRawCapability(await read(snapshot.id, options), id) ?? null;
+      },
+      peekCustom: (id) => readRawCapability(snapshot, id),
       has,
       async set(...[id, value, options]) {
         if (!isWritableLightValue(id, value)) {
