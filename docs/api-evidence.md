@@ -104,6 +104,19 @@ Observed kinds below come from the earlier private sanitized captures, not from 
 
 No projected field was missing in these captures. That does not establish requiredness across firmware; synthetic omission tests describe the SDK policy, not hardware behavior.
 
+### Candidate reads outside the current SDK
+
+The pinned V3 Local spec (`homey-api` 3.21.3) declares these routes and scopes. None is implemented or allowlisted. The route metadata does not establish response envelopes, field optionality, or API-key grants.
+
+| Candidate          | Route                                | Declared scope            | Privacy consideration                                              |
+| ------------------ | ------------------------------------ | ------------------------- | ------------------------------------------------------------------ |
+| `getFlows`         | `GET /api/manager/flow/flow`         | `homey.flow.readonly`     | Automations can reveal schedules, messages, and device references. |
+| `getAdvancedFlows` | `GET /api/manager/flow/advancedflow` | `homey.flow.readonly`     | Card arguments and graphs may contain household data.              |
+| `getVariables`     | `GET /api/manager/logic/variable`    | `homey.logic.readonly`    | User-defined names and values can hold arbitrary private data.     |
+| `getLogs`          | `GET /api/manager/insights/log`      | `homey.insights.readonly` | Even log metadata can reveal which sensors or apps are installed.  |
+
+Only pursue a candidate with a concrete use case. Review public response evidence first, then seek separate authorization for any live request. Prefer structure-only output and synthetic fixtures; do not run flows, fetch log values, or capture variable values by default.
+
 ## Generation and next evidence gate
 
 `bun run generate -- <local-v3-spec-or-full-cli-schema.json>` prints a deterministic local inventory of three reviewed GET operations with input SHA-256. It rejects missing or changed route/request metadata, does not generate response types, and does not feed the live allowlist. Keep its output private; use pinned local data before comparing merged exports. CI tests the generator against synthetic input without upstream packages.

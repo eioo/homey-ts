@@ -133,7 +133,8 @@ Read-only exit gate: the dashboard can list and identify its light, check report
 
 - [x] Add zone listing from the observed response, with synthetic fixtures and offline tests.
 - [x] Expose reported device zone IDs and availability from the existing list/get endpoints.
-- [ ] Consider flow/logic/insights reads separately, each following the evidence gate.
+- [x] Inventory candidate flow, logic, and insights read routes and privacy considerations without extending the probe allowlist.
+- [ ] Expand beyond devices and zones only for a concrete use case, following the evidence gate.
 - [x] Review pinned capability metadata and licensing; keep the catalog out of distribution while upstream licensing is unclear.
 - [ ] Consider generation and drift checks only after confirming redistribution terms. Keep writable and readable distinctions and record input version/hash and provenance.
 - [ ] Consider generating endpoint request definitions; do not assume endpoint inventories contain reliable response schemas. Keep hand-reviewed decoders where evidence is incomplete.
