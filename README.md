@@ -103,4 +103,6 @@ By default a live run saves private status/timing metadata and, on successful JS
 - [Official SDK](https://github.com/athombv/node-homey-api)
 - [Homey shared definitions](https://github.com/athombv/node-homey-lib)
 
-Independent project; not affiliated with or endorsed by Athom. License to be selected before public distribution; upstream materials must be reviewed before reuse.
+## License
+
+The original SDK code is licensed under the [MIT License](LICENSE). This independent project is not affiliated with or endorsed by Athom, and does not redistribute Athom's SDK or capability catalog.

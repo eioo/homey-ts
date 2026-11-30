@@ -17,6 +17,7 @@ try {
   const contents = run(["tar", "-tzf", archive]).split("\n").sort();
   const expected = [
     "package/CHANGELOG.md",
+    "package/LICENSE",
     "package/README.md",
     "package/dist/capabilities.d.ts",
     "package/dist/capabilities.js",

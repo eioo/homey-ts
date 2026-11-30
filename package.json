@@ -1,9 +1,8 @@
 {
   "name": "homey-ts",
   "version": "0.1.0",
-  "private": true,
   "description": "Unofficial, local-first TypeScript SDK for the Homey Web API",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "files": [
     "dist",
     "CHANGELOG.md"
