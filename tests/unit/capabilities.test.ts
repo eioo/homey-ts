@@ -1,6 +1,50 @@
 import { expect, test } from "bun:test";
-import { getCapabilityValue, hasCapability } from "../../src/index.js";
+import { getCapabilityValue, hasCapability, isReadableCapabilityId } from "../../src/index.js";
 import { decodeDevice } from "../../src/internal/decode-device.js";
+
+test("narrows reported IDs without confusing readable IDs with device support", () => {
+  const capabilities = [
+    "onoff",
+    "measure_humidity.outside",
+    "dim.",
+    "dim.custom#app",
+    "constructor",
+    "custom",
+  ];
+  const device = decodeDevice({ id: "demo", capabilities });
+  expect(device.capabilities?.filter(isReadableCapabilityId)).toEqual([
+    "onoff",
+    "measure_humidity.outside",
+  ]);
+  expect(isReadableCapabilityId("dim")).toBe(true);
+  expect(hasCapability(device, "dim")).toBe(false);
+});
+
+test("validates new sensor values and mode literals", () => {
+  const device = decodeDevice({
+    id: "demo",
+    capabilitiesObj: {
+      alarm_co: { value: false },
+      alarm_smoke: { value: true },
+      alarm_water: { value: "false" },
+      "measure_humidity.outside": { value: 72 },
+      measure_luminance: { value: 0 },
+      measure_co2: { value: "450" },
+      "thermostat_mode.upstairs": { value: "heat" },
+      "thermostat_mode.downstairs": { value: "eco" },
+      windowcoverings_state: { value: "idle" },
+    },
+  });
+  expect(getCapabilityValue(device, "alarm_co")).toBe(false);
+  expect(getCapabilityValue(device, "alarm_smoke")).toBe(true);
+  expect(getCapabilityValue(device, "alarm_water")).toBeUndefined();
+  expect(getCapabilityValue(device, "measure_humidity.outside")).toBe(72);
+  expect(getCapabilityValue(device, "measure_luminance")).toBe(0);
+  expect(getCapabilityValue(device, "measure_co2")).toBeUndefined();
+  expect(getCapabilityValue(device, "thermostat_mode.upstairs")).toBe("heat");
+  expect(getCapabilityValue(device, "thermostat_mode.downstairs")).toBeUndefined();
+  expect(getCapabilityValue(device, "windowcoverings_state")).toBe("idle");
+});
 
 test("checks each light's reported capabilities independently of state values", () => {
   const switchOnly = decodeDevice({ id: "switch", class: "light", capabilities: ["onoff"] });

@@ -19,6 +19,8 @@ Bootstrap snapshot and authorized read-only follow-up, 2026-11-30. Live observat
 - Homey's [capabilities guide](https://apps.developer.homey.app/the-basics/devices/capabilities) documents `base.suffix` for repeated capabilities, such as `measure_temperature.inside`. The [energy guide](https://apps.developer.homey.app/the-basics/devices/energy) shows `meter_power.imported` and `meter_power.exported`. Match reported keys exactly; do not infer support from device class or model.
 - Reviewed additions to typed reads: `alarm_battery`, `alarm_contact`, and `alarm_motion` are boolean; `measure_battery`, `measure_power`, `meter_power`, and `target_temperature` are numeric. These primitive types were cross-checked against the pinned definitions. Tests are synthetic and do not confirm model support, device-specific bounds, or wire behavior across firmware.
 
+- Further hand-reviewed reads: `alarm_co`, `alarm_smoke`, and `alarm_water` are boolean; `measure_co2`, `measure_humidity`, and `measure_luminance` are numeric. The pinned definitions list `auto`, `heat`, `cool`, `off` for `thermostat_mode` and `up`, `idle`, `down` for `windowcoverings_state`. Unknown literals are not coerced; the raw value remains accessible. No upstream catalog assets were copied.
+
 ## CLI verification
 
 Installed in an isolated temporary Bun project with `bun add --exact --ignore-scripts homey@4.6.4 homey-api@3.21.3 homey-lib@2.54.0`. Ran `homey --version`, `homey api --help`, `homey api schema --help`, and all four commands below via that project's `node_modules/.bin/homey` with an empty temporary HOME. No login, discovery, or Homey target was needed.

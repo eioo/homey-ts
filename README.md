@@ -45,6 +45,8 @@ Construction does not make a request. Each method takes optional `{ signal }` fo
 
 Use `hasCapability` to decide which features to show for a specific device. It checks the reported list, or state keys if the list is missing, and accepts exact custom IDs too. A `false` result means the response did not report support; `true` does not guarantee a current value or permission to write. Neither helper makes a request.
 
+To read capabilities discovered at runtime, narrow the ID with `isReadableCapabilityId(id)` before calling `getCapabilityValue`. This guard only recognizes IDs that this SDK can validate; use `device.capabilityStates?.get(id)?.value` for other reported IDs. See [Homey's built-in capability reference](https://apps-sdk-v3.developer.homey.app/tutorial-device-capabilities.html) for the wider catalog.
+
 Create a local API key in the [Homey Web App](https://my.homey.app/) using the smallest required permissions. Local API keys do not require an OAuth callback URL. See [Homey's API key guide](https://support.homey.app/hc/en-us/articles/8178797067292-Create-and-use-API-Keys-on-Homey-Pro). The initial target is a Homey Pro with local API-key support; compatibility beyond tested hardware is not claimed.
 
 The local API spec declares `homey.device.readonly` for device reads and `homey.zone.readonly` for zone listing. Minimal key permissions have not been verified on hardware.

@@ -113,6 +113,8 @@ Capability maps encode value type, not proof that a device supports the capabili
 
 Typed reads use reviewed standard IDs and validate reported values. Dotted sub-capabilities reuse the base ID's value validator but look up the exact reported key. Do not use product catalogs or driver declarations as proof of support on a paired device.
 
+`isReadableCapabilityId` narrows a discovered string for the typed reader. It shares ID recognition with `getCapabilityValue` and does not inspect any device.
+
 `hasCapability` checks the device's reported list or, if that list is absent, the capability state map. It does not infer support from the device class, the current value, or `setable`. This precedence is SDK policy, not an assertion that all firmware reports both fields consistently.
 
 Use strict compiler settings including `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`, `useUnknownInCatchVariables`, and `verbatimModuleSyntax`. Prefer discriminated unions and small decoders over unchecked casts. A generic `request<T>()` alone is not validation. Zero runtime dependencies is a design target; reconsider if maintaining reliable decoders becomes costly.

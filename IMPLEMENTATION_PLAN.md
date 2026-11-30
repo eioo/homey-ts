@@ -118,9 +118,10 @@ Exit gate: all transport tests pass and error paths do not leak the token.
 - [x] Decode capability state maps and expose reviewed typed reads for standard IDs; leave custom values `unknown`.
 - [x] Expand standard reads and support exact dotted sub-capability keys without model-specific assumptions.
 - [x] Expose a local capability presence check; test on/off-only and dimmable lights independently.
+- [x] Narrow discovered IDs against reviewed readers and cover additional sensor and mode values.
 - [ ] Define a separate writable capability map once writes are in scope.
 - [ ] Implement `setCapability` with correlated types, runtime range/enum checks, and explicit `setCustomCapability` escape hatch.
-- [ ] Test list/get decoding, missing/extra fields, custom capabilities, invalid values and compile-time mismatches.
+- [x] Test list/get decoding, missing/extra fields, custom capabilities, invalid read values and compile-time mismatches.
 - [ ] Perform an opt-in write test only on the designated non-critical Hue light: read current state, agree on one safe change, send one write, read back with bounded polling if needed, restore approved prior state in cleanup, and verify restoration. Stop if state changed externally, restore is unsafe, or preconditions fail. Report any restoration failure to the operator. Do not assume cleanup can always undo physical side effects.
 
 Exit gate: the dashboard use case can list and identify its light, read power/brightness/color metadata, and set supported capabilities; offline tests pass and live results are recorded separately. No promise of universal device support.
