@@ -1,6 +1,6 @@
 # Implementation plan: homey-ts
 
-Status: bootstrap, read-only device client and capability reads implemented. Device list/get and zone list observations are in the evidence ledger. Writes remain pending.
+Status: bootstrap, device and capability reads, zone listing, and TypeDoc generation implemented. Device list/get and zone list observations are in the evidence ledger. Writes remain pending.
 
 ## Phase 0 — Bootstrap
 
@@ -125,7 +125,8 @@ Exit gate: the dashboard use case can list and identify its light, read power/br
 
 ## Phase 4 — Broaden coverage and generate where useful
 
-- [ ] Add zones first, then flow/logic/insights reads in separate changes, each following the evidence gate.
+- [x] Add zone listing from the observed response, with synthetic fixtures and offline tests.
+- [ ] Consider flow/logic/insights reads separately, each following the evidence gate.
 - [ ] Evaluate pinned upstream metadata and licensing. Generate capability maps only from verified source definitions plus explicit reviewed overrides. Keep writable and readable distinctions.
 - [ ] Emit deterministic output and run regeneration/drift checks in CI. Store input version/hash and provenance, not unlicensed upstream assets.
 - [ ] Consider generating endpoint request definitions; do not assume endpoint inventories contain reliable response schemas. Keep hand-reviewed decoders where evidence is incomplete.
@@ -136,8 +137,9 @@ Exit gate: every added public operation has source provenance, fixtures or expli
 
 Phase 4 may follow the first release rather than block it.
 
-- [ ] Configure ESM exports and declarations; package only required distribution files.
-- [ ] Smoke-test a packed tarball in a clean Bun project and a supported Node project; check TypeScript consumer inference and no Bun-only runtime imports.
+- [x] Configure ESM exports and declarations; package only required distribution files.
+- [x] Smoke-test the pack in clean Bun and Node consumers and type-check the declarations.
+- [x] Generate public HTML API reference with TypeDoc in CI without publishing it.
 - [ ] Validate README examples, package name, license, changelog, security guidance and compatibility claims.
 - [ ] Review tarball contents for secrets, fixtures and unnecessary files. Run `bun publish --dry-run` if supported by the installed version.
 - [ ] Obtain explicit approval before actual npm publication or release tagging.
@@ -158,4 +160,4 @@ Phase 4 may follow the first release rather than block it.
 
 ## Immediate next action
 
-Implement read-only zone listing from the observed response. No real device changes during testing; only the privately designated test light could be considered for a future strictly necessary write test, with separate approval.
+Review the remaining evidence gaps before expanding the public API. Additional live reads need explicit approval; there are no writes in the current read-only client.

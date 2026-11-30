@@ -9,6 +9,16 @@
       "firmware": null,
       "statusObserved": null,
       "permissionsObserved": null
+    },
+    {
+      "path": "zones/synthetic-list.json",
+      "operation": "zones.list",
+      "provenance": "Handwritten synthetic input matching the observed envelope; no capture values copied",
+      "purpose": "Exercise ID-keyed zone entries and string versus null parent references",
+      "model": null,
+      "firmware": null,
+      "statusObserved": null,
+      "permissionsObserved": null
     }
   ]
 }

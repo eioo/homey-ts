@@ -3,6 +3,42 @@ import { Homey, HomeyError } from "../../src/index.js";
 
 const config = { address: "https://homey.example.invalid", token: "test-only-token" };
 
+test("client lists zones with one authenticated GET", async () => {
+  const wire: unknown = await Bun.file(
+    new URL("../../fixtures/zones/synthetic-list.json", import.meta.url),
+  ).json();
+  let calls = 0;
+  const homey = new Homey({
+    ...config,
+    async fetch(url, init) {
+      calls++;
+      expect(url.href).toBe(`${config.address}/api/manager/zones/zone`);
+      expect(init.method).toBe("GET");
+      expect(new Headers(init.headers).get("authorization")).toBe(`Bearer ${config.token}`);
+      return Response.json(wire);
+    },
+  });
+  expect(calls).toBe(0);
+  expect(await homey.zones.list()).toEqual([
+    { id: "demo-root", name: "Example root", parent: null },
+    { id: "demo-child", name: "Example room", parent: "demo-root" },
+  ]);
+  expect(calls).toBe(1);
+});
+
+test("zone list reports permission and decode failures as zone operations", async () => {
+  for (const [response, kind] of [
+    [new Response(null, { status: 403 }), "http"],
+    [Response.json([]), "invalid-response"],
+  ] as const) {
+    const homey = new Homey({ ...config, fetch: async () => response });
+    await expect(homey.zones.list()).rejects.toMatchObject({
+      operation: "zones.list",
+      details: { kind, status: response.status },
+    });
+  }
+});
+
 test("client lists and fetches a device through the public API", async () => {
   const id = "fixture-id";
   const device = { id, name: "Demo", capabilities: ["onoff", "custom.example"], note: null };

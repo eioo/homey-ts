@@ -1,5 +1,7 @@
 import { createDevicesManager } from "./managers/devices.js";
 import type { DevicesManager } from "./managers/devices.js";
+import { createZonesManager } from "./managers/zones.js";
+import type { ZonesManager } from "./managers/zones.js";
 import { createTransport } from "./transport.js";
 import type { HomeyOptions } from "./transport.js";
 
@@ -7,8 +9,12 @@ import type { HomeyOptions } from "./transport.js";
 export class Homey {
   /** Read devices and their reported capability states. */
   readonly devices: DevicesManager;
+  /** List zones and their reported parent IDs. */
+  readonly zones: ZonesManager;
 
   constructor(options: HomeyOptions) {
-    this.devices = createDevicesManager(createTransport(options));
+    const transport = createTransport(options);
+    this.devices = createDevicesManager(transport);
+    this.zones = createZonesManager(transport);
   }
 }

@@ -1,0 +1,4 @@
+{
+  "demo-root": { "id": "demo-root", "name": "Example root", "parent": null },
+  "demo-child": { "id": "demo-child", "name": "Example room", "parent": "demo-root" }
+}

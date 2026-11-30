@@ -69,6 +69,8 @@ All rows cite V3 Local `3.21.3`; methods, paths and scopes were verified against
 
 The device decoder validates a small projection: ID (required for identity and map normalization), optional name/class/capability IDs, optional nullable note, and an optional capability state map. The map uses exact wire keys and retains only the raw `value` and optional boolean `getable`/`setable` flags; timestamps and other metadata stay out. The typed helper checks a small reviewed set of standard values at runtime, without guessing read-side ranges or inferring device support. Incompatible values stay available as `unknown` and are not promoted to the typed view. The synthetic device-list fixture covers the same envelope without copying household data. The private captures remain ignored and are not required by CI.
 
+The zone list decoder validates a non-empty string ID matching its map key, optional name, and optional string or null parent. It does not infer root status, validate the zone graph, or resolve device or parent references. `fixtures/zones/synthetic-list.json` exercises the observed envelope and both parent types without copying data. Model, firmware, behavior across hubs, and minimal key permissions remain unverified.
+
 ## Generation and next evidence gate
 
 `bun run generate -- <local-v3-spec-or-full-cli-schema.json>` prints a deterministic local inventory of three reviewed GET operations with input SHA-256. It rejects missing or changed route/request metadata, does not generate response types, and does not feed the live allowlist. Keep its output private; use pinned local data before comparing merged exports. CI tests the generator against synthetic input without upstream packages.

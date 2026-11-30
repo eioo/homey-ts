@@ -28,12 +28,18 @@ try {
     "package/dist/transport.js",
     "package/dist/internal/decode-device.d.ts",
     "package/dist/internal/decode-device.js",
+    "package/dist/internal/decode-zone.d.ts",
+    "package/dist/internal/decode-zone.js",
     "package/dist/internal/decode-capabilities.d.ts",
     "package/dist/internal/decode-capabilities.js",
     "package/dist/managers/devices.d.ts",
     "package/dist/managers/devices.js",
+    "package/dist/managers/zones.d.ts",
+    "package/dist/managers/zones.js",
     "package/dist/types/device.d.ts",
     "package/dist/types/device.js",
+    "package/dist/types/zone.d.ts",
+    "package/dist/types/zone.js",
     "package/dist/types/capability.d.ts",
     "package/dist/types/capability.js",
     "package/package.json",
@@ -51,12 +57,14 @@ try {
     join(temp, "verify.mjs"),
     `import { Homey, HomeyError } from 'homey-ts';
 let calls = 0;
-const homey = new Homey({ address: 'https://example.invalid', token: 'fake', fetch: async () => {
+const homey = new Homey({ address: 'https://example.invalid', token: 'fake', fetch: async (url) => {
   calls++;
+  if (url.pathname === '/api/manager/zones/zone') return Response.json({ zone: { id: 'zone', parent: null } });
   return Response.json({ demo: { id: 'demo' } });
 } });
 if (calls !== 0) throw new Error('Unexpected request in constructor');
 if ((await homey.devices.list())[0]?.id !== 'demo' || calls !== 1) throw new Error('Unexpected device result');
+if ((await homey.zones.list())[0]?.parent !== null || calls !== 2) throw new Error('Unexpected zone result');
 if (!(new HomeyError('devices.list', { kind: 'network' }, 'test') instanceof Error)) throw new Error('Missing HomeyError');
 try { await import('homey-ts/dist/internal/decode-device.js'); throw new Error('Unexpected deep import'); }
 catch (error) {
@@ -66,9 +74,12 @@ catch (error) {
   );
   writeFileSync(
     join(temp, "verify.mts"),
-    `import { Homey, type HomeyDevice } from 'homey-ts';
+    `import { Homey, type HomeyDevice, type HomeyZone } from 'homey-ts';
 const homey = new Homey({ address: 'http://example.invalid', token: 'fake' });
 const devices: readonly HomeyDevice[] = await homey.devices.list();
+const zones: readonly HomeyZone[] = await homey.zones.list();
+// @ts-expect-error Zones are read-only.
+zones.push({ id: 'bad' });
 // @ts-expect-error Devices are read-only.
 devices.push({ id: 'bad' });
 // @ts-expect-error The SDK does not expose device writes yet.

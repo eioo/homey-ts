@@ -1,6 +1,6 @@
 # Design: homey-ts
 
-Status: read-only device client and capability reads implemented; writes proposed | Scope: local REST SDK first
+Status: device and capability reads and zone listing implemented; writes proposed | Scope: local REST SDK first
 
 ## 1. Context and constraints
 
@@ -10,7 +10,7 @@ Use Bun for development, Oxlint and Oxfmt for code quality, strict TypeScript fo
 
 ## 2. Scope and non-goals
 
-Initial scope: local API key, list/get devices, inspect capabilities and current values, set known capability values, typed transport errors and cancellation. Additional managers (zones, flows, logic, insights) follow evidence and demand. OAuth, discovery, cloud routing, realtime subscriptions, app SDK functionality and the dashboard UI are out of scope for v0.1.
+Initial scope: local API key, list/get devices, inspect capabilities and current values, list zones, typed transport errors and cancellation. Setting known capability values is proposed, not implemented. Flows, logic and insights follow evidence and demand. OAuth, discovery, cloud routing, realtime subscriptions, app SDK functionality and the dashboard UI are out of scope for v0.1.
 
 ## 3. Architecture
 
@@ -23,6 +23,7 @@ src/
   transport.ts             fetch, headers, timeout, errors
   errors.ts
   managers/devices.ts
+  managers/zones.ts
   types/device.ts
   types/capability.ts      read types; write types planned
   internal/decode-device.ts  boundary validation
@@ -44,7 +45,7 @@ tests/
 
 Managers depend on a small internal transport interface, not on global state. Inject fetch for tests. The client owns a base address, credentials and configuration; creating it performs no network request. No persistent device cache or mutable singleton in the initial release.
 
-## 4. Device API
+## 4. Read-only API
 
 ```ts
 interface HomeyOptions {
@@ -62,6 +63,10 @@ interface DevicesManager {
   list(options?: RequestOptions): Promise<readonly HomeyDevice[]>;
   get(id: string, options?: RequestOptions): Promise<HomeyDevice>;
 }
+
+interface ZonesManager {
+  list(options?: RequestOptions): Promise<readonly HomeyZone[]>;
+}
 ```
 
 Use one naming style across managers: list, get, create, update, delete where meaningful. The device list normalizes the observed ID-keyed response to an array; no implicit network call for each entry. Preserve IDs and documented fields. A separate raw endpoint or collection accessor may be added only with a use case. Custom capability writes are explicit so a permissive string overload cannot silently defeat known-capability typing.
@@ -74,6 +79,7 @@ Read routes and response envelopes were observed on one Homey Pro; compatibility
 | -------------- | ------ | ---------------------------------------------------------- | ------------------------------------ |
 | List devices   | GET    | `/api/manager/devices/device`                              | ID-keyed object                      |
 | Get device     | GET    | `/api/manager/devices/device/:id`                          | Device object                        |
+| List zones     | GET    | `/api/manager/zones/zone`                                  | ID-keyed object                      |
 | Set capability | PUT    | `/api/manager/devices/device/:id/capability/:capabilityId` | Empty or JSON acknowledgement        |
 
 Use `Authorization: Bearer <token>` for local keys; send JSON `{ "value": ... }` for writes. Confirm exact response status, envelope and error shape per endpoint. Encode path segments independently. Validate the base URL (http/https, no embedded credentials, query or fragment; initially origin only). Do not follow redirects automatically, to avoid forwarding credentials. Support caller cancellation and a finite default timeout (proposed 10 s); preserve abort versus timeout distinctions. Do not retry writes automatically; v0.1 performs no automatic retries at all. No token in error text, logs or URLs. Avoid sending content-type on bodyless GETs.
