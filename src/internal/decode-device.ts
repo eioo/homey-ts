@@ -7,7 +7,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
 
 function decodeOptionalText(
   device: Record<string, unknown>,
-  field: "name" | "class",
+  field: "name" | "class" | "zone",
 ): string | undefined {
   if (!Object.hasOwn(device, field)) return undefined;
   const value = device[field];
@@ -25,6 +25,15 @@ export function decodeDevice(value: unknown): HomeyDevice {
 
   const name = decodeOptionalText(value, "name");
   const deviceClass = decodeOptionalText(value, "class");
+  const zone = decodeOptionalText(value, "zone");
+  let available: boolean | undefined;
+  if (Object.hasOwn(value, "available")) {
+    const wire = value.available;
+    if (typeof wire !== "boolean") {
+      throw new Error("Invalid device response: expected boolean available.");
+    }
+    available = wire;
+  }
   let note: string | null | undefined;
   if (Object.hasOwn(value, "note")) {
     const wire = value.note;
@@ -53,6 +62,8 @@ export function decodeDevice(value: unknown): HomeyDevice {
     id,
     ...(name === undefined ? {} : { name }),
     ...(deviceClass === undefined ? {} : { class: deviceClass }),
+    ...(zone === undefined ? {} : { zone }),
+    ...(available === undefined ? {} : { available }),
     ...(note === undefined ? {} : { note }),
     ...(capabilities === undefined ? {} : { capabilities }),
     ...(Object.hasOwn(value, "capabilitiesObj")

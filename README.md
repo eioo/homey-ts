@@ -35,7 +35,10 @@ const supportsDimming = hasCapability(light, "dim");
 const brightness = getCapabilityValue(light, "dim"); // number | null | undefined
 
 const zones = await homey.zones.list(); // Each zone may have a parent ID or explicit null.
+const room = zones.find((zone) => zone.id === light.zone);
 ```
+
+`device.zone` is the reported zone ID; it may be omitted or not match the zone list. `device.available` is the reported availability for that snapshot: `false` is distinct from an omitted value. Neither field triggers another request.
 
 Construction does not make a request. Each method takes optional `{ signal }` for cancellation and uses the configured `timeoutMs` (10 seconds by default). On request failure, narrow `error instanceof HomeyError`, then check `error.details.kind` and, for HTTP or invalid-response errors, `error.details.status`. Error messages do not include credentials or response bodies.
 

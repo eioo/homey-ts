@@ -2,6 +2,8 @@
   "id": "demo-dimmer",
   "name": "Example dimmer",
   "class": "light",
+  "zone": "demo-child",
+  "available": false,
   "capabilities": ["onoff", "dim", "measure_temperature.inside", "vendor.reading#demo"],
   "capabilitiesObj": {
     "onoff": { "value": false, "getable": true },

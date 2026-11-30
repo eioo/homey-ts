@@ -129,6 +129,7 @@ Read-only exit gate: the dashboard can list and identify its light, check report
 ## Phase 4 — Broaden coverage and generate where useful
 
 - [x] Add zone listing from the observed response, with synthetic fixtures and offline tests.
+- [x] Expose reported device zone IDs and availability from the existing list/get endpoints.
 - [ ] Consider flow/logic/insights reads separately, each following the evidence gate.
 - [x] Review pinned capability metadata and licensing; keep the catalog out of distribution while upstream licensing is unclear.
 - [ ] Consider generation and drift checks only after confirming redistribution terms. Keep writable and readable distinctions and record input version/hash and provenance.

@@ -81,6 +81,8 @@ The device decoder validates a small projection: ID (required for identity and m
 
 The zone list decoder validates a non-empty string ID matching its map key, optional name, and optional string or null parent. It does not infer root status, validate the zone graph, or resolve device or parent references. `fixtures/zones/synthetic-list.json` exercises the observed envelope and both parent types without copying data. Model, firmware, behavior across hubs, and minimal key permissions remain unverified.
 
+The pinned V3 Local Device item describes `zone` as a string and `available` as a boolean. Both primitive types were present in the existing sanitized list and get captures; no new requests were made. The decoder validates both when present but does not require either field, verify the zone reference, or treat the availability flag as a reachability check. The synthetic get fixture uses `available: false` to test preservation of a false value, not to claim an unavailable device was observed.
+
 `fixtures/devices/synthetic-get.json` exercises the single-device envelope through the public client. Its capability combination and values are invented, including the custom object state and dotted temperature ID. They are regression inputs, not observations about any model. The integration test checks that capability helpers use the returned snapshot without another GET.
 
 ## Generation and next evidence gate

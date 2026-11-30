@@ -71,6 +71,8 @@ interface ZonesManager {
 
 Use one naming style across managers: list, get, create, update, delete where meaningful. The device list normalizes the observed ID-keyed response to an array; no implicit network call for each entry. Preserve IDs and documented fields. A separate raw endpoint or collection accessor may be added only with a use case. Custom capability writes are explicit so a permissive string overload cannot silently defeat known-capability typing.
 
+Device snapshots preserve optional `zone` and `available` fields. Consumers can join `device.zone` to `zone.id` locally. The client does not verify the reference, and a reported availability flag is not a fresh reachability check.
+
 ## 5. HTTP contract and transport
 
 Read routes and response envelopes were observed on one Homey Pro; compatibility across firmware and write behavior remain unverified. See [API evidence](docs/api-evidence.md).

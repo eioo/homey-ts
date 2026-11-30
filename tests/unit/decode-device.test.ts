@@ -11,6 +11,7 @@ test("projects a synthetic device map with capability states", async () => {
     id: "fake-device-123",
     name: "Example lamp",
     class: "light",
+    zone: "fake-zone-456",
     note: null,
     capabilities: ["onoff", "dim", "light_mode", "vendor.custom#fake-device-123"],
   });
@@ -65,6 +66,10 @@ test("rejects malformed entries without echoing payload values", () => {
     { id: "abc", name: null },
     { id: "abc", class: 2 },
     { id: "abc", note: false },
+    { id: "abc", zone: null },
+    { id: "abc", zone: 2 },
+    { id: "abc", available: null },
+    { id: "abc", available: "false" },
     { id: "abc", capabilities: null },
     { id: "abc", capabilities: ["onoff", 2] },
   ]) {
