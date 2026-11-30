@@ -4,7 +4,7 @@ Instructions for contributors and coding agents working on homey-ts.
 
 ## Project intent
 
-Build an unofficial, local-first, TypeScript-first Homey Web API SDK. Read DESIGN.md and IMPLEMENTATION_PLAN.md before changing the architecture or public API. README examples describe the intended API until implementation is verified. Keep these documents aligned with the actual code and mark unimplemented features clearly.
+Build an unofficial, local-first, TypeScript-first Homey Web API SDK. Consult the README and API evidence ledger before changing the public API. Keep examples aligned with the implementation and mark unimplemented features clearly.
 
 ## Toolchain
 

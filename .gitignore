@@ -17,3 +17,7 @@ coverage/
 .probe/
 .upstream/
 *.local.json
+
+# Local planning notes
+/DESIGN.md
+/IMPLEMENTATION_PLAN.md

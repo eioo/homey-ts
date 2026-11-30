@@ -1,22 +1,20 @@
 # homey-ts
 
-**Homey, without the `any`.**
+Unofficial, read-only TypeScript SDK for the local Homey Web API. List or get devices, inspect their reported capabilities, and list zones. ESM only, with native `fetch` and no runtime dependencies. No writes, cloud authentication, or realtime subscriptions.
 
-An unofficial, local-first TypeScript SDK for the Homey Web API. Built with Bun, Oxlint and Oxfmt; designed for standard JavaScript runtimes.
+## Installation
 
-> Status: private pre-release. Device list, get, capability reads, and zone listing are implemented. Writes are not exposed. Nothing has been published.
+Requires Node.js 22+ or Bun. Version `0.1.0` is not yet published to npm. To try a local build:
 
-## Goals
+```sh
+bun install --frozen-lockfile
+bun run build
+bun pm pack
+```
 
-- Strict, inferred types for devices, capabilities and API operations.
-- Native `fetch`, no runtime dependencies for the initial REST client.
-- Local API-key authentication without OAuth setup.
-- Types informed by documentation and sanitized real-device responses.
-- Predictable errors, explicit cancellation and a small public API.
+From your app, run `npm install /path/to/homey-ts-0.1.0.tgz` or `bun add /path/to/homey-ts-0.1.0.tgz`.
 
 ## Read-only client
-
-The package is not on npm. Build locally with `bun run build`; use the ESM entry point from source in this workspace or a locally packed copy in another project.
 
 ```ts
 import {
@@ -97,14 +95,6 @@ bun run probe --operation zones.list --live --timeout-ms 15000
 ```
 
 By default a live run saves private status/timing metadata and, on successful JSON, a sanitized fixture under `.probe/`. `--raw` additionally saves parsed private JSON, including JSON error bodies. For permission checks, use `--live --verify-only` instead: it validates the response in memory and reports success or failure without saving a capture. No redirects, retries or discovery. Nothing in `.probe/` should be shared as-is. Review fixtures before promoting them; use the same private seed for consistent IDs across captures. See the [API evidence ledger](docs/api-evidence.md) for upstream findings and `bun run generate` for local route inventory usage.
-
-See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the discovery workflow and [DESIGN.md](DESIGN.md) for contracts and architecture. [AGENTS.md](AGENTS.md) defines contributor and coding-agent rules.
-
-## Roadmap
-
-- First private milestone: local read-only REST client for devices, capabilities, and zones.
-- Later: capability writes and additional managers after separate evidence review. Catalog generation depends on confirmed redistribution terms.
-- Later: optional Socket.IO realtime support, OAuth and remote access.
 
 ## Upstream references
 

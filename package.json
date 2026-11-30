@@ -1,11 +1,12 @@
 {
   "name": "homey-ts",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Unofficial, local-first TypeScript SDK for the Homey Web API",
   "license": "UNLICENSED",
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "type": "module",
   "types": "./dist/index.d.ts",
@@ -37,6 +38,9 @@
     "oxlint": "1.95.0",
     "typedoc": "0.28.20",
     "typescript": "6.0.3"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "packageManager": "bun@1.4.3"
 }

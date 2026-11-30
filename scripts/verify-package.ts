@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import manifest from "../package.json" with { type: "json" };
 
 function run(cmd: string[], cwd = process.cwd()) {
   const { stdout, stderr, exitCode } = Bun.spawnSync({ cmd, cwd });
@@ -12,9 +13,10 @@ function run(cmd: string[], cwd = process.cwd()) {
 const temp = mkdtempSync(join(tmpdir(), "homey-ts-pack-"));
 try {
   run(["bun", "pm", "pack", "--destination", temp]);
-  const archive = join(temp, "homey-ts-0.0.0.tgz");
+  const archive = join(temp, `${manifest.name}-${manifest.version}.tgz`);
   const contents = run(["tar", "-tzf", archive]).split("\n").sort();
   const expected = [
+    "package/CHANGELOG.md",
     "package/README.md",
     "package/dist/capabilities.d.ts",
     "package/dist/capabilities.js",
