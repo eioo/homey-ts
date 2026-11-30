@@ -87,6 +87,23 @@ The pinned V3 Local Device item describes `zone` as a string and `available` as 
 
 `fixtures/devices/synthetic-get.json` exercises the single-device envelope through the public client. Its capability combination and values are invented, including the custom object state and dotted temperature ID. They are regression inputs, not observations about any model. The integration test checks that capability helpers use the returned snapshot without another GET.
 
+### Read projection field inventory
+
+Observed kinds below come from the earlier private sanitized captures, not from raw payloads. No values, household counts, or capture paths are included. The pinned V3 Local item schemas describe field types but do not establish per-operation required fields.
+
+| Wire field        | `devices.list` | `devices.get` | `zones.list`   | Decoder policy                                                                                                         |
+| ----------------- | -------------- | ------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `id`              | string         | string        | string         | Require nonblank string; enforce map-key or requested-ID equality.                                                     |
+| `name`            | string         | string        | string         | Optional string.                                                                                                       |
+| `class`, `zone`   | string         | string        | —              | Optional strings; do not resolve zone IDs.                                                                             |
+| `available`       | boolean        | boolean       | —              | Optional boolean, not a reachability check.                                                                            |
+| `note`            | string or null | string        | —              | Optional string or null; matches nullable upstream item field.                                                         |
+| `capabilities`    | array          | array         | —              | Optional array of exact string IDs.                                                                                    |
+| `capabilitiesObj` | object         | object        | —              | Optional object, exposed as `capabilityStates`; inner value remains unknown because item schema does not constrain it. |
+| `parent`          | —              | —             | string or null | Optional string or null; do not resolve references or infer a root.                                                    |
+
+No projected field was missing in these captures. That does not establish requiredness across firmware; synthetic omission tests describe the SDK policy, not hardware behavior.
+
 ## Generation and next evidence gate
 
 `bun run generate -- <local-v3-spec-or-full-cli-schema.json>` prints a deterministic local inventory of three reviewed GET operations with input SHA-256. It rejects missing or changed route/request metadata, does not generate response types, and does not feed the live allowlist. Keep its output private; use pinned local data before comparing merged exports. CI tests the generator against synthetic input without upstream packages.

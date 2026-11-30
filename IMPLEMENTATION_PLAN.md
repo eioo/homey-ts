@@ -94,7 +94,7 @@ Collect samples across the Hue light and other explicitly permitted device class
 - [ ] Preserve structural distinctions: null vs missing, arrays vs maps, enum literals, number vs string, consistent relations and capability keys. Record fields removed or transformed so sanitization does not create false schema evidence.
 - [x] Review committed synthetic fixtures; keep raw captures, their metadata, and fixture seeds out of the repository and tarball.
 - [ ] Record model/firmware, source version, operation, status, permissions, fixture path, transformations, and confidence in a fixture manifest. No household identifiers in metadata.
-- [ ] Produce a field inventory for each endpoint: observed type variants, missing/null counts, candidate type, documentary support, and unresolved questions. Automated schema inference can bootstrap the inventory, not determine the final contract.
+- [x] Inventory projected fields and observed kinds for all three GETs, without publishing household counts. See [the evidence ledger](docs/api-evidence.md#read-projection-field-inventory).
 - [ ] Define wire types and decoders only after reviewing evidence. Explicitly label fields that are documented, observed only, or unknown. Unknown fields should be forward-compatible; invalid known required fields should fail decoding.
 
 Illustrative evidence row (not an actual probe result):
