@@ -77,18 +77,22 @@ export function createTransport({
 
       try {
         const response = await Promise.resolve()
-          .then(() =>
-            fetcher(url, {
+          .then(() => {
+            controller.signal.throwIfAborted();
+            return fetcher(url, {
               method: "GET",
               redirect: "manual",
               headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
               signal: controller.signal,
-            }),
-          )
+            });
+          })
           .catch(() => {
             throw new HomeyError(operation, { kind: "network" }, "Homey network request failed.");
           });
-        controller.signal.throwIfAborted();
+        if (controller.signal.aborted) {
+          void response.body?.cancel().catch(() => {});
+          controller.signal.throwIfAborted();
+        }
         const status = response.status;
         if (!response.ok) {
           void response.body?.cancel().catch(() => {});

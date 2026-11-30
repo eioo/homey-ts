@@ -148,3 +148,41 @@ test("distinguishes caller cancellation and timeouts before headers and during b
     details: { kind: "timeout" },
   });
 });
+
+test("does not dispatch a GET cancelled before fetch starts", async () => {
+  const caller = new AbortController();
+  let calls = 0;
+  const transport = createTransport({
+    ...config,
+    async fetch() {
+      calls++;
+      return Response.json({});
+    },
+  });
+  const request = transport.get("devices.list", path, passthrough, { signal: caller.signal });
+  caller.abort();
+  await expect(request).rejects.toMatchObject({ details: { kind: "abort" } });
+  expect(calls).toBe(0);
+});
+
+test("cancels an unread response when headers arrive after caller cancellation", async () => {
+  const caller = new AbortController();
+  let cancels = 0;
+  const transport = createTransport({
+    ...config,
+    async fetch() {
+      caller.abort();
+      return new Response(
+        new ReadableStream({
+          cancel: () => {
+            cancels++;
+          },
+        }),
+      );
+    },
+  });
+  await expect(
+    transport.get("devices.list", path, passthrough, { signal: caller.signal }),
+  ).rejects.toMatchObject({ details: { kind: "abort" } });
+  expect(cancels).toBe(1);
+});
