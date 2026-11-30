@@ -1,0 +1,40 @@
+{
+  "name": "homey-ts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Unofficial, local-first TypeScript SDK for the Homey Web API",
+  "license": "UNLICENSED",
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "dev": "tsc --watch --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "test": "bun test",
+    "test:watch": "bun test --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --deny-warnings .",
+    "lint:fix": "oxlint --fix --deny-warnings .",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "check": "bun run format:check && bun run lint && bun run typecheck && bun test",
+    "probe": "bun scripts/probe.ts",
+    "generate": "bun scripts/generate.ts",
+    "verify:package": "bun scripts/verify-package.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.3",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "bun@1.4.3"
+}

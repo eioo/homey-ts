@@ -1,0 +1,19 @@
+node_modules/
+dist/
+out/
+coverage/
+*.lcov
+*.tgz
+*.tsbuildinfo
+.cache/
+.idea/
+.DS_Store
+*.log
+
+# Local configuration, upstream inspection, and private evidence
+.env
+.env.*
+!.env.example
+.probe/
+.upstream/
+*.local.json

@@ -1,0 +1,67 @@
+import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+function run(cmd: string[], cwd = process.cwd()) {
+  const { stdout, stderr, exitCode } = Bun.spawnSync({ cmd, cwd });
+  if (exitCode !== 0)
+    throw new Error(`${cmd[0]} failed:\n${stdout.toString()}${stderr.toString()}`);
+  return stdout.toString().trim();
+}
+
+const temp = mkdtempSync(join(tmpdir(), "homey-ts-pack-"));
+try {
+  run(["bun", "pm", "pack", "--destination", temp]);
+  const archive = join(temp, "homey-ts-0.0.0.tgz");
+  const contents = run(["tar", "-tzf", archive]).split("\n").sort();
+  const expected = [
+    "package/README.md",
+    "package/dist/index.d.ts",
+    "package/dist/index.js",
+    "package/package.json",
+  ].sort();
+  if (JSON.stringify(contents) !== JSON.stringify(expected)) {
+    throw new Error(
+      `Unexpected package contents (update the allowlist for intentional distribution changes):\n${contents.join("\n")}`,
+    );
+  }
+  const modules = join(temp, "node_modules");
+  mkdirSync(modules);
+  run(["tar", "-xzf", archive, "-C", temp]);
+  renameSync(join(temp, "package"), join(modules, "homey-ts"));
+  writeFileSync(
+    join(temp, "verify.mjs"),
+    `import * as sdk from 'homey-ts';
+if (Object.keys(sdk).length) throw new Error('Unexpected public API');
+try { await import('homey-ts/dist/index.js'); throw new Error('Unexpected deep import'); }
+catch (error) {
+  if (error.code !== 'ERR_PACKAGE_PATH_NOT_EXPORTED' && !(process.versions.bun && error.code === 'ERR_MODULE_NOT_FOUND')) throw error;
+}
+`,
+  );
+  writeFileSync(
+    join(temp, "verify.mts"),
+    `import * as sdk from 'homey-ts';
+type Empty<Names extends never> = Names;
+type Exports = Empty<keyof typeof sdk>;
+// @ts-expect-error The bootstrap has no public client.
+import { Homey } from 'homey-ts';
+void Homey;
+`,
+  );
+  for (const runtime of ["node", "bun"]) run([runtime, "verify.mjs"], temp);
+  run(
+    [
+      join(process.cwd(), "node_modules/.bin/tsc"),
+      "--noEmit",
+      "--strict",
+      "--module",
+      "NodeNext",
+      "verify.mts",
+    ],
+    temp,
+  );
+  console.log("Packed ESM, export encapsulation and declarations verified in a clean consumer.");
+} finally {
+  rmSync(temp, { recursive: true, force: true });
+}

@@ -1,0 +1,22 @@
+{
+  "fake-device-123": {
+    "id": "fake-device-123",
+    "name": "Example lamp",
+    "class": "light",
+    "zone": "fake-zone-456",
+    "note": null,
+    "settings": { "example": "example secret" },
+    "capabilities": ["onoff", "dim", "light_mode", "vendor.custom#fake-device-123"],
+    "capabilitiesObj": {
+      "onoff": { "value": true, "setable": true },
+      "dim": { "type": "number", "value": null },
+      "light_mode": { "value": "color" },
+      "vendor.custom#fake-device-123": {
+        "id": "vendor.custom#fake-device-123",
+        "value": {
+          "homey:device:fake-device-123": [null, "https://example.invalid/path", true, 42]
+        }
+      }
+    }
+  }
+}
