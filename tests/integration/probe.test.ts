@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mkdtemp, readdir, rm, stat } from "node:fs/promises";
+import { mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { saveCapture } from "../../scripts/discovery/capture.js";
@@ -14,6 +14,54 @@ const env = {
   HOMEY_DEVICE_ID: "a/b",
 };
 const sampleUrl = new URL("../../fixtures/devices/synthetic-list.json", import.meta.url);
+
+test("verify-only CLI never saves or prints response data", async () => {
+  const cwd = await mkdtemp(join(tmpdir(), "homey-verify-test-"));
+  const preload = join(cwd, "mock.mjs");
+  try {
+    await writeFile(
+      preload,
+      `let calls = 0;
+globalThis.fetch = async (url, init) => {
+  if (++calls !== 1 || url.href !== "https://homey.example.invalid/api/manager/zones/zone" || init.method !== "GET") {
+    throw new Error("Unexpected request");
+  }
+  const status = Number(process.env.MOCK_STATUS);
+  return Response.json({ demo: { id: "demo", name: "do not print me" } }, { status });
+};`,
+    );
+    for (const status of [200, 403]) {
+      const run = Bun.spawnSync({
+        cmd: [
+          process.execPath,
+          "--no-env-file",
+          "--preload",
+          preload,
+          Bun.fileURLToPath(new URL("../../scripts/probe.ts", import.meta.url)),
+          "--operation",
+          "zones.list",
+          "--live",
+          "--verify-only",
+        ],
+        cwd,
+        env: {
+          HOMEY_ADDRESS: env.HOMEY_ADDRESS,
+          HOMEY_API_KEY: env.HOMEY_API_KEY,
+          MOCK_STATUS: String(status),
+        },
+        timeout: 5_000,
+      });
+      expect(run.exitCode).toBe(status === 200 ? 0 : 1);
+      expect(run.stderr.toString()).toBe("");
+      expect(run.stdout.toString().trim()).toBe(
+        `zones.list: HTTP ${status}, json, validation ${status === 200 ? "passed" : "failed"}. No capture saved.`,
+      );
+      expect(await readdir(cwd)).toEqual(["mock.mjs"]);
+    }
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+});
 
 test("mocked GET captures private metadata and reproducible fixtures without raw JSON by default", async () => {
   const responseText = await Bun.file(sampleUrl).text();
