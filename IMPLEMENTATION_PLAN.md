@@ -146,7 +146,8 @@ Phase 4 may follow the first release rather than block it.
 - [x] Generate public HTML API reference with TypeDoc in CI without publishing it.
 - [x] Type-check the read-only README example against the packed declarations and document the offline compatibility checks and security guidance.
 - [x] Verify tarball paths against an exact allowlist; keep all captures, fixtures, and development scripts out.
-- [ ] Resolve release name and license and prepare a changelog before public distribution.
+- [x] Record the private read-only milestone in `CHANGELOG.md`.
+- [ ] Resolve release name and license before public distribution.
 - [ ] Obtain explicit approval before actual npm publication or release tagging.
 
 ## Later milestones
